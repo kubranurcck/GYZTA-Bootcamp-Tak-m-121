@@ -1,0 +1,26 @@
+Supplier_ID,Supplier_Name,Country,Region,Industry,Year,Financial_Stability_Score,Delivery_Performance_Score,Quality_Compliance_Score,Regulatory_Adherence_Score,Sustainability_Score,ERP_Transactions,Incidents_Count
+SUP-D001,Anka Metal,Turkey,EMEA,Industrial Metals,2026,88,84,86,82,80,950,1
+SUP-D002,Bosphorus Electronics,Turkey,EMEA,Electronics,2026,73,70,74,69,68,610,3
+SUP-D003,Alpine Precision,Germany,EMEA,Automotive,2026,91,89,90,87,85,1030,0
+SUP-D004,Seine Packaging,France,EMEA,Packaging,2026,64,67,66,61,60,430,4
+SUP-D005,Delta Micro Systems,Taiwan,APAC,Electronics,2026,50,48,52,49,46,390,8
+SUP-D006,Kyoto Optics,Japan,APAC,Optics,2026,86,88,87,84,82,870,1
+SUP-D007,Guangzhou Battery Works,China,APAC,Energy Storage,2026,55,53,56,51,50,720,6
+SUP-D008,Mumbai Textiles,India,APAC,Textiles,2026,62,59,61,58,,510,5
+SUP-D009,Toronto Glass,Canada,Americas,Glass,2026,80,82,78,76,75,690,1
+SUP-D010,Monterrey Fasteners,Mexico,Americas,Manufacturing,2026,58,56,60,54,52,480,6
+SUP-D011,Sao Paulo Rubber,Brazil,Americas,Rubber,2026,66,63,65,62,59,455,4
+SUP-D012,Rotterdam Foods,Netherlands,EMEA,Food Ingredients,2026,78,81,80,76,74,540,2
+SUP-D013,Prague Hydraulics,Czechia,EMEA,Hydraulics,2026,74,72,75,70,69,590,2
+SUP-D014,Warsaw Plastics,Poland,EMEA,Plastics,2026,83,80,82,78,77,760,1
+SUP-D015,Cape Castings,South Africa,EMEA,Castings,2026,47,45,49,46,44,330,9
+SUP-D016,Seoul Motors,South Korea,APAC,Automotive,2026,70,72,71,68,66,635,3
+SUP-D017,Madrid Chemicals,Spain,EMEA,Chemicals,2026,76,74,77,72,71,615,2
+SUP-D018,Austin Components,United States,Americas,Industrial Components,2026,82,79,81,78,76,805,1
+SUP-D001,Anka Metal,Turkey,EMEA,Industrial Metals,2025,84,82,83,79,77,890,2
+SUP-D003,Alpine Precision,Germany,EMEA,Automotive,2025,89,87,88,85,83,980,1
+SUP-D005,Delta Micro Systems,Taiwan,APAC,Electronics,2025,57,55,58,53,51,360,5
+SUP-D012,Rotterdam Foods,Netherlands,EMEA,Food Ingredients,2025,75,78,77,73,70,500,2
+SUP-D015,Cape Castings,South Africa,EMEA,Castings,2025,52,50,53,49,47,310,8
+SUP-D018,Austin Components,United States,Americas,Industrial Components,2025,80,77,79,75,73,760,2
+SUP-D005,Delta Micro Systems,Taiwan,APAC,Electronics,2026,51,49,53,50,47,400,8

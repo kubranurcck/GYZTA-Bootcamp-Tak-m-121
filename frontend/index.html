@@ -1,0 +1,2935 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yapay Zeka Destekli Tedarikçi Değerlendirme Sistemi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="/js/api.js?v=20260728-flags"></script>
+<style>
+  :root{
+    --primary:#2563EB;
+    --primary-dark:#1D4ED8;
+    --primary-light:#EFF4FF;
+    --primary-100:#DBE7FE;
+    --bg:#F8FAFC;
+    --card:#FFFFFF;
+    --border:#E4E9F1;
+    --text-1:#0F172A;
+    --text-2:#5B6472;
+    --text-3:#94A0B2;
+    --low:#16A34A;    --low-bg:#E7F7EC;
+    --medium:#D97706; --medium-bg:#FEF3E0;
+    --high:#DC2626;   --high-bg:#FDEAEA;
+    --radius:14px;
+    --radius-sm:8px;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.05);
+    --shadow-md:0 4px 10px rgba(15,23,42,.06), 0 12px 28px rgba(15,23,42,.07);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--text-1);
+    -webkit-font-smoothing:antialiased;
+    font-size:14px;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+  a{text-decoration:none;color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* ---------- APP SHELL ---------- */
+  .app{display:flex; min-height:100vh; min-width:1180px;}
+
+  /* Sidebar */
+  .sidebar{
+    width:240px; flex-shrink:0; background:var(--card); border-right:1px solid var(--border);
+    display:flex; flex-direction:column; position:sticky; top:0; height:100vh;
+  }
+  .sidebar-brand{
+    display:flex; align-items:center; gap:10px; padding:22px 20px 18px 22px; border-bottom:1px solid var(--border);
+  }
+  .brand-mark{
+    width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--primary),#4F86F7);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .brand-name{font-weight:700; font-size:14.5px; line-height:1.25; letter-spacing:-.01em;}
+  .brand-sub{font-size:10.5px; color:var(--text-3); font-weight:600; letter-spacing:.04em; text-transform:uppercase;}
+
+  .nav-group{padding:16px 12px;}
+  .nav-label{font-size:10.5px; font-weight:700; color:var(--text-3); text-transform:uppercase; letter-spacing:.06em; padding:8px 12px 6px;}
+  .nav-item{
+    display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:9px; color:var(--text-2);
+    font-weight:500; font-size:13.5px; margin-bottom:2px; transition:background .12s, color .12s;
+  }
+  .nav-item svg{flex-shrink:0;}
+  .nav-item:hover{background:var(--bg); color:var(--text-1);}
+  .nav-item.active{background:var(--primary-light); color:var(--primary); font-weight:600;}
+  .nav-item.active svg{stroke:var(--primary);}
+  .nav-item .badge-count{
+    margin-left:auto; background:var(--high); color:#fff; font-size:10px; font-weight:700;
+    padding:1px 6px; border-radius:20px;
+  }
+  .sidebar-footer{margin-top:auto; padding:16px; border-top:1px solid var(--border);}
+  .plan-card{background:var(--bg); border-radius:10px; padding:12px; font-size:12px;}
+  .plan-card b{display:block; font-size:12.5px; margin-bottom:2px;}
+  .plan-card span{color:var(--text-2); font-size:11.5px;}
+
+  /* Main column */
+  .main{flex:1; min-width:0; display:flex; flex-direction:column;}
+  .topbar{
+    height:64px; flex-shrink:0; background:var(--card); border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between; padding:0 28px; position:sticky; top:0; z-index:10;
+  }
+  .topbar-title{font-size:16px; font-weight:700; letter-spacing:-.01em;}
+  .topbar-search{
+    display:flex; align-items:center; gap:8px; background:var(--bg); border:1px solid var(--border);
+    border-radius:9px; padding:8px 12px; width:340px; color:var(--text-3);
+  }
+  .topbar-search input{border:none; background:transparent; outline:none; font-size:13px; width:100%; color:var(--text-1); font-family:inherit;}
+  .topbar-right{display:flex; align-items:center; gap:18px;}
+  .icon-btn{
+    width:36px; height:36px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--border); background:var(--card); position:relative; color:var(--text-2);
+  }
+  .icon-btn .dot{position:absolute; top:7px; right:7px; width:7px; height:7px; border-radius:50%; background:var(--high); border:2px solid var(--card);}
+  .user-chip{display:flex; align-items:center; gap:9px; padding-left:16px; border-left:1px solid var(--border);}
+  .avatar{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#334155,#0F172A); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12.5px;}
+  .user-meta b{display:block; font-size:12.5px;}
+  .user-meta span{font-size:11px; color:var(--text-3);}
+
+  .content{padding:26px 28px 60px; max-width:1520px;}
+  .page{display:none;}
+  .page.active{display:block; animation:fadein .25s ease;}
+  @keyframes fadein{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+  .page-head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px;}
+  .page-head h1{font-size:22px; margin:0 0 4px; letter-spacing:-.02em;}
+  .page-head p{margin:0; color:var(--text-2); font-size:13.5px;}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border-radius:9px; font-size:13.5px;
+    font-weight:600; border:1px solid var(--border); background:var(--card); color:var(--text-1);
+  }
+  .btn:hover{background:var(--bg);}
+  .btn-primary{background:var(--primary); color:#fff; border-color:var(--primary);}
+  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-primary:disabled{background:#CBD5E1; border-color:#CBD5E1; cursor:not-allowed;}
+  .btn-sm{padding:6px 11px; font-size:12.5px; border-radius:7px;}
+
+  /* Cards */
+  .card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow);}
+  .card-pad{padding:20px 22px;}
+  .card-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
+  .card-head h3{font-size:14.5px; margin:0; letter-spacing:-.01em;}
+  .card-head .sub{font-size:12px; color:var(--text-3); margin-top:2px;}
+  .link-more{font-size:12.5px; font-weight:600; color:var(--primary);}
+
+  /* KPI grid */
+  .kpi-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px;}
+  .kpi-card{padding:18px 20px;}
+  .kpi-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .kpi-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;}
+  .kpi-label{font-size:12.5px; color:var(--text-2); font-weight:600;}
+  .kpi-value{font-size:26px; font-weight:700; letter-spacing:-.02em; margin:2px 0 6px;}
+  .kpi-delta{font-size:12px; font-weight:600; display:flex; align-items:center; gap:4px;}
+  .delta-up{color:var(--low);} .delta-down{color:var(--high);} .delta-flat{color:var(--text-3);}
+
+  /* Pano grids */
+  .grid-2{display:grid; grid-template-columns:1.1fr 1fr; gap:16px; margin-bottom:16px;}
+  .grid-2b{display:grid; grid-template-columns:1.5fr 1fr; gap:16px; margin-bottom:16px;}
+
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{
+    text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3);
+    font-weight:700; padding:0 12px 10px; border-bottom:1px solid var(--border);
+  }
+  td{padding:12px; border-bottom:1px solid var(--border); color:var(--text-1); vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tbody tr{transition:background .1s;}
+  tbody tr:hover{background:var(--bg);}
+  .id-cell{font-weight:600;}
+
+  .badge{display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:700;}
+  .badge::before{content:""; width:6px; height:6px; border-radius:50%;}
+  .badge-low{background:var(--low-bg); color:var(--low);} .badge-low::before{background:var(--low);}
+  .badge-medium{background:var(--medium-bg); color:var(--medium);} .badge-medium::before{background:var(--medium);}
+  .badge-high{background:var(--high-bg); color:var(--high);} .badge-high::before{background:var(--high);}
+
+  .score-cell{display:flex; align-items:center; gap:8px;}
+  .score-bar{width:52px; height:5px; border-radius:3px; background:var(--border); overflow:hidden;}
+  .score-bar > span{display:block; height:100%; background:var(--primary); border-radius:3px;}
+  .score-num{font-weight:600; width:26px; font-family:'IBM Plex Mono',monospace;}
+
+  .upload-card{margin-bottom:16px;}
+  .upload-title{font-size:13.5px; font-weight:600; margin-bottom:2px;}
+  .upload-meta{font-size:12px; color:var(--text-3);}
+  .status-pill{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:4px 10px; border-radius:20px;}
+  .status-ok{background:var(--low-bg); color:var(--low);}
+
+  .qa-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px;}
+  .qa-item{
+    display:flex; flex-direction:column; gap:10px; padding:16px; border:1px solid var(--border); border-radius:11px;
+    background:var(--card); transition:border-color .15s, box-shadow .15s;
+  }
+  .qa-item:hover{border-color:var(--primary); box-shadow:var(--shadow-md);}
+  .qa-icon{width:34px;height:34px;border-radius:9px; background:var(--primary-light); display:flex; align-items:center; justify-content:center;}
+  .qa-item b{font-size:13px;}
+  .qa-item span{font-size:11.5px; color:var(--text-3);}
+
+  /* Upload page */
+  .dropzone{
+    border:2px dashed #C7D4EA; border-radius:16px; background:var(--primary-light);
+    padding:52px 20px; text-align:center; margin-bottom:18px; transition:border-color .15s, background .15s;
+  }
+  .dropzone.dragging{border-color:var(--primary); background:#E3ECFE;}
+  .dropzone-icon{width:56px;height:56px;border-radius:14px;background:#fff; box-shadow:var(--shadow); display:flex; align-items:center; justify-content:center; margin:0 auto 16px;}
+  .dropzone h3{margin:0 0 6px; font-size:15.5px;}
+  .dropzone p{margin:0 0 16px; color:var(--text-2); font-size:13px;}
+  .format-chip{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--border); padding:5px 12px; border-radius:20px; font-size:12px; font-weight:700; color:var(--text-2); margin:0 4px;}
+  .dz-browse{margin-top:18px;}
+
+  .validation-list{display:flex; flex-direction:column; gap:10px; margin-bottom:18px;}
+  .v-row{display:flex; align-items:flex-start; gap:10px; padding:12px 14px; border-radius:10px; font-size:13px;}
+  .v-ok{background:var(--low-bg); color:#116632;}
+  .v-warn{background:var(--medium-bg); color:#8A5109;}
+  .v-row b{font-weight:700;}
+  .v-row .v-sub{display:block; font-weight:400; opacity:.85; font-size:12.3px; margin-top:2px;}
+
+  .preview-wrap{overflow-x:auto;}
+  .preview-wrap table{min-width:900px;}
+
+  /* Filters row (Suppliers page) */
+  .filters-row{display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
+  .search-box{
+    display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--border);
+    border-radius:9px; padding:9px 12px; width:260px; color:var(--text-3);
+  }
+  .search-box input{border:none; outline:none; background:transparent; font-size:13px; width:100%; font-family:inherit; color:var(--text-1);}
+  .select-box{
+    display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--border);
+    border-radius:9px; padding:9px 12px; font-size:13px; font-weight:500; color:var(--text-1);
+  }
+  .select-box select{border:none; outline:none; background:transparent; font-family:inherit; font-size:13px; font-weight:500; color:var(--text-1);}
+  .th-sort{display:flex; align-items:center; gap:4px; cursor:pointer; user-select:none;}
+  .results-count{font-size:12.5px; color:var(--text-3); margin-left:auto;}
+
+  .view-btn{
+    display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:7px; font-size:12.5px;
+    font-weight:600; border:1px solid var(--border); background:var(--card); color:var(--text-1);
+  }
+  .view-btn:hover{background:var(--primary); color:#fff; border-color:var(--primary);}
+
+  /* Supplier Detail page */
+  .detail-header{
+    display:flex; align-items:center; justify-content:space-between; padding:22px 26px; margin-bottom:18px;
+  }
+  .breadcrumb{font-size:12.5px; color:var(--text-3); margin-bottom:8px; display:flex; align-items:center; gap:6px;}
+  .breadcrumb a{color:var(--primary); font-weight:600;}
+  .detail-id-row{display:flex; align-items:center; gap:14px;}
+  .detail-id-row h1{font-size:21px; margin:0; letter-spacing:-.01em;}
+  .detail-sub{color:var(--text-2); font-size:13px; margin-top:4px;}
+  .overall-score-box{text-align:right;}
+  .overall-score-box .num{font-size:34px; font-weight:800; font-family:'IBM Plex Mono',monospace; letter-spacing:-.02em; line-height:1;}
+  .overall-score-box .lbl{font-size:11.5px; color:var(--text-3); font-weight:600; text-transform:uppercase; letter-spacing:.04em; margin-top:4px;}
+
+  .kpi-mini-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:16px;}
+  .kpi-mini{padding:15px 16px;}
+  .kpi-mini .lbl{font-size:11.5px; color:var(--text-2); font-weight:600; margin-bottom:6px;}
+  .kpi-mini .val{font-size:19px; font-weight:700; font-family:'IBM Plex Mono',monospace;}
+
+  .detail-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;}
+
+  .dim-list{display:flex; flex-direction:column; gap:14px; margin-top:4px;}
+  .dim-row{display:flex; align-items:center; gap:12px;}
+  .dim-row .dname{width:150px; font-size:12.5px; font-weight:600; color:var(--text-2); flex-shrink:0;}
+  .dim-row .dbar{flex:1; height:7px; border-radius:4px; background:var(--bg); overflow:hidden;}
+  .dim-row .dbar > span{display:block; height:100%; border-radius:4px; background:var(--primary);}
+  .dim-row .dval{width:32px; text-align:right; font-weight:700; font-family:'IBM Plex Mono',monospace; font-size:13px;}
+
+  .ai-panel{
+    background:linear-gradient(135deg,#EFF4FF 0%, #F5F8FF 100%); border:1px solid var(--primary-100);
+    border-radius:var(--radius); padding:22px 24px; margin-bottom:16px;
+  }
+  .ai-panel-head{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+  .ai-icon{width:32px;height:32px;border-radius:9px; background:var(--primary); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .ai-panel-head h3{font-size:14px; margin:0;}
+  .ai-panel-head span{font-size:11.5px; color:var(--text-2);}
+  .ai-text{font-size:13.5px; line-height:1.65; color:#1E293B; margin:0 0 14px;}
+  .ai-tags{display:flex; gap:8px; flex-wrap:wrap;}
+  .ai-tag{font-size:12px; font-weight:600; padding:5px 11px; border-radius:20px; background:#fff; border:1px solid var(--primary-100); color:var(--primary);}
+
+  .chart-box{position:relative; width:100%;}
+
+  /* ---------- LOGIN GATE ---------- */
+  .login-screen{
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 20% 20%, #16233F 0%, #0B1220 55%, #060A14 100%);
+    font-family:'Inter',system-ui,sans-serif;
+  }
+  .login-card{
+    width:380px; background:var(--card); border-radius:18px; padding:34px 32px 30px;
+    box-shadow:0 20px 60px rgba(0,0,0,.35); border:1px solid #1E293B;
+  }
+  .login-brand{display:flex; align-items:center; gap:10px; margin-bottom:22px;}
+  .login-title{font-size:17px; font-weight:800; margin:2px 0 4px; letter-spacing:-.01em;}
+  .login-sub{font-size:12.5px; color:var(--text-2); margin-bottom:22px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12px; font-weight:700; color:var(--text-2); margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em;}
+  .field input, .field select{
+    width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--border); background:var(--bg);
+    font-family:inherit; font-size:13.5px; outline:none; color:var(--text-1);
+  }
+  .field input:focus, .field select:focus{border-color:var(--primary); background:#fff;}
+  .login-error{background:var(--high-bg); color:var(--high); font-size:12px; font-weight:600; padding:9px 12px; border-radius:8px; margin-bottom:14px; display:none;}
+  .login-error.show{display:block;}
+  .login-hint{margin-top:16px; font-size:11.5px; color:var(--text-3); text-align:center; line-height:1.6;}
+  .btn-block{width:100%; justify-content:center;}
+
+  /* ---------- WORLD RISK MAP (stylised, abstract) ---------- */
+  .map-wrap{position:relative; background:linear-gradient(180deg,#0B1B32,#0E2440); border-radius:12px; overflow:hidden; padding:6px;}
+  .map-legend{display:flex; align-items:center; gap:16px; padding:10px 14px 4px; flex-wrap:wrap;}
+  .map-legend .lg-item{display:flex; align-items:center; gap:6px; font-size:11.5px; color:#B9C4D8; font-weight:600;}
+  .map-legend .dot{width:9px;height:9px;border-radius:50%;}
+  .map-controls{position:absolute; right:14px; top:14px; display:flex; gap:6px; z-index:12;}
+  .map-control-btn{width:30px; height:30px; border-radius:8px; border:1px solid rgba(185,196,216,.28); background:rgba(15,23,42,.78); color:#DCE6F5; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+  .map-control-btn:hover{background:rgba(37,99,235,.85); border-color:rgba(220,230,245,.5);}
+  #worldMapHost svg{cursor:grab; user-select:none; touch-action:none;}
+  #worldMapHost svg.is-panning{cursor:grabbing;}
+  .geo-region-label{font-size:11px; font-weight:800; fill:#8EA4C4; text-transform:uppercase; letter-spacing:.08em;}
+  .geo-region-band{fill:#132642; opacity:.72;}
+  .geo-bubble{cursor:pointer;}
+  .geo-bubble circle{transition:r .12s, stroke-width .12s;}
+  .geo-bubble:hover circle{stroke:#fff; stroke-width:3;}
+  .geo-code{font-size:9.5px; font-weight:800; fill:#fff; pointer-events:none; font-family:'IBM Plex Mono',monospace;}
+  .map-tip{position:absolute; pointer-events:none; background:#0F172A; color:#fff; font-size:11.5px; padding:8px 11px; border-radius:8px; box-shadow:var(--shadow-md); display:none; z-index:20; min-width:150px;}
+  .map-tip b{display:block; font-size:12.5px; margin-bottom:3px;}
+  .map-tip .mt-row{display:flex; justify-content:space-between; gap:10px; color:#CBD5E1; font-size:11px; margin-top:2px;}
+
+  /* ---------- COUNTRY LIST / CARDS ---------- */
+  .country-row{display:flex; align-items:center; gap:12px; padding:12px; border-radius:10px; cursor:pointer; transition:background .12s;}
+  .country-row:hover{background:var(--bg);}
+  .flag-chip{width:34px;height:34px;border-radius:9px; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; border:1px solid var(--border);}
+  .country-name{font-weight:600; font-size:13.5px;}
+  .country-meta{font-size:11.5px; color:var(--text-3);}
+  .risk-meter{width:60px; height:6px; border-radius:4px; background:var(--border); overflow:hidden; flex-shrink:0;}
+  .risk-meter > span{display:block; height:100%; border-radius:4px;}
+  .trend-chip{display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px;}
+  .trend-up{background:var(--high-bg); color:var(--high);}
+  .trend-down{background:var(--low-bg); color:var(--low);}
+  .trend-flat{background:var(--bg); color:var(--text-3);}
+
+  .risk-badge{display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:700;}
+  .risk-badge::before{content:""; width:6px; height:6px; border-radius:50%;}
+  .risk-Low{background:var(--low-bg); color:var(--low);} .risk-Low::before{background:var(--low);}
+  .risk-Medium{background:var(--medium-bg); color:var(--medium);} .risk-Medium::before{background:var(--medium);}
+  .risk-High{background:var(--high-bg); color:var(--high);} .risk-High::before{background:var(--high);}
+  .risk-Kritik{background:#3B0A0A; color:#FF6B6B;} .risk-Kritik::before{background:#FF6B6B;}
+
+  /* ---------- COUNTRY PROFILE ---------- */
+  .cp-header{display:flex; align-items:center; gap:16px; padding:22px 26px; margin-bottom:16px;}
+  .cp-flag{width:56px;height:56px;border-radius:14px; background:var(--primary-light); display:flex; align-items:center; justify-content:center; font-size:26px; flex-shrink:0;}
+  .risk-comp-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+  .risk-comp-item{padding:14px 16px; border:1px solid var(--border); border-radius:11px;}
+  .risk-comp-item .rc-label{font-size:11.5px; color:var(--text-2); font-weight:600; margin-bottom:8px; display:flex; justify-content:space-between;}
+  .risk-comp-item .rc-bar{height:6px; border-radius:4px; background:var(--bg); overflow:hidden;}
+  .risk-comp-item .rc-bar>span{display:block; height:100%; border-radius:4px;}
+
+  /* ---------- CONTRIBUTION / WATERFALL ---------- */
+  .contrib-list{display:flex; flex-direction:column; gap:10px;}
+  .contrib-row{display:flex; align-items:center; gap:12px;}
+  .contrib-row .cname{width:150px; font-size:12.5px; font-weight:600; color:var(--text-2); flex-shrink:0;}
+  .contrib-track{flex:1; height:16px; background:var(--bg); border-radius:5px; position:relative;}
+  .contrib-track .mid{position:absolute; left:50%; top:-4px; bottom:-4px; width:1px; background:var(--border);}
+  .contrib-fill{position:absolute; top:0; bottom:0; border-radius:5px;}
+  .contrib-val{width:44px; text-align:right; font-weight:700; font-family:'IBM Plex Mono',monospace; font-size:12.5px;}
+  .contrib-total{display:flex; justify-content:space-between; align-items:center; padding-top:12px; margin-top:6px; border-top:1px solid var(--border); font-weight:700; font-size:14px;}
+
+  /* ---------- ALERTS ---------- */
+  .alert-item{display:flex; gap:14px; padding:16px 18px; border:1px solid var(--border); border-radius:12px; margin-bottom:10px; align-items:flex-start;}
+  .alert-item.sev-critical{border-left:4px solid var(--high); background:#FFF9F9;}
+  .alert-item.sev-warning{border-left:4px solid var(--medium); background:#FFFDF7;}
+  .alert-item.sev-info{border-left:4px solid var(--primary); background:#F9FBFF;}
+  .alert-icon{width:34px;height:34px;border-radius:9px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .alert-title{font-weight:700; font-size:13.5px; margin-bottom:3px;}
+  .alert-desc{font-size:12.5px; color:var(--text-2); line-height:1.5;}
+  .alert-meta{font-size:11px; color:var(--text-3); margin-top:6px; display:flex; gap:12px;}
+  .alert-actions{margin-left:auto; display:flex; gap:8px; flex-shrink:0;}
+
+  /* ---------- ACTION CENTER ---------- */
+  .action-card{border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:10px; display:flex; align-items:center; gap:14px;}
+  .action-priority{width:6px; align-self:stretch; border-radius:4px; flex-shrink:0;}
+  .action-tag{font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; padding:3px 9px; border-radius:20px;}
+
+  /* ---------- COMPARISON ---------- */
+  .compare-picker{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;}
+  .compare-chip{display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--border); padding:8px 12px 8px 14px; border-radius:20px; font-size:12.5px; font-weight:600;}
+  .compare-chip button{background:none; border:none; color:var(--text-3); font-size:14px; line-height:1; padding:0;}
+  .compare-add select{border:1px solid var(--border); border-radius:20px; padding:8px 14px; font-family:inherit; font-size:12.5px; background:var(--card); outline:none;}
+  .compare-table th, .compare-table td{text-align:center;}
+  .compare-table th:first-child, .compare-table td:first-child{text-align:left;}
+
+  /* ---------- PREDICTIVE ---------- */
+  .predict-box{display:flex; align-items:center; gap:22px; padding:18px 20px;}
+  .predict-num{font-size:30px; font-weight:800; font-family:'IBM Plex Mono',monospace;}
+  .predict-arrow{width:44px;height:44px;border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+
+  .nav-item.disabled-locked{opacity:.4; pointer-events:none;}
+</style>
+</head>
+<body>
+
+<!-- ============ AUTHENTICATION GATE ============ -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6V12C4 17 7.5 20.7 12 22C16.5 20.7 20 17 20 12V6L12 2Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12L11 14L15.5 9.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">SupplierIQ</div>
+        <div class="brand-sub">YZ Risk Zekası</div>
+      </div>
+    </div>
+    <div class="login-title">SupplierIQ hesabınızla giriş yapın</div>
+    <div class="login-sub">Faz 2 yerel kimlik doğrulaması aktiftir. Demo yönetici hesabı seed komutu ile oluşturulur.</div>
+    <div class="login-error" id="loginError">Geçersiz bilgiler. Lütfen tekrar deneyin.</div>
+    <div class="field">
+      <label>İş E-postası</label>
+      <input type="email" id="loginEmail" placeholder="merve.t@company.com" value="merve.t@company.com">
+    </div>
+    <div class="field">
+      <label>Şifre</label>
+      <input type="password" id="loginPassword" placeholder="********" value="supplieriq2026">
+    </div>
+    <button class="btn btn-primary btn-block" onclick="attemptLogin()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3H19C20.1 3 21 3.9 21 5V19C21 20.1 20.1 21 19 21H15"/><path d="M10 17L15 12L10 7"/><path d="M15 12H3"/></svg>
+      Giriş Yap
+    </button>
+    <div class="login-hint">Demo yönetici bilgileri: merve.t@company.com / supplieriq2026</div>
+  </div>
+</div>
+
+<div class="app" id="appRoot" style="display:none;">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6V12C4 17 7.5 20.7 12 22C16.5 20.7 20 17 20 12V6L12 2Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12L11 14L15.5 9.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">SupplierIQ</div>
+        <div class="brand-sub">YZ Değerlendirme</div>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Çalışma Alanı</div>
+      <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard', this)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Pano
+      </div>
+      <div class="nav-item" data-page="upload" data-write-auth="true" onclick="navigate('upload', this)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M12 4L8 8M12 4L16 8"/><path d="M4 15V18C4 19.1 4.9 20 6 20H18C19.1 20 20 19.1 20 18V15"/></svg>
+        Veri Seti Yükle
+      </div>
+      <div class="nav-item" data-page="suppliers" onclick="navigate('suppliers', this)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6H20M4 12H20M4 18H14"/></svg>
+        Tedarikçi Listesi
+        <span class="badge-count" id="navSupplierCount">18</span>
+      </div>
+      <div class="nav-item" data-page="countryrisk" onclick="navigate('countryrisk', this)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3C14.5 5.7 15.8 9 15.8 12C15.8 15 14.5 18.3 12 21C9.5 18.3 8.2 15 8.2 12C8.2 9 9.5 5.7 12 3Z"/></svg>
+        Ülke Riski
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Insights</div>
+      <div class="nav-item" data-page="compare" onclick="navigate('compare', this)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V10M12 20V4M17 20V14"/></svg>
+        Tedarikçileri Karşılaştır
+      </div>
+      <div class="nav-item" data-page="actions" onclick="navigate('actions', this)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11L12 14L21 5"/><path d="M20 12V19C20 20.1 19.1 21 18 21H5C3.9 21 3 20.1 3 19V6C3 4.9 3.9 4 5 4H16"/></svg>
+        YZ Aksiyon Merkezi
+        <span class="badge-count" id="navActionCount">0</span>
+      </div>
+      <div class="nav-item" data-page="alerts" onclick="navigate('alerts', this)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8C6 15 3 17 3 17H21C21 17 18 15 18 8Z" stroke-linejoin="round"/><path d="M13.7 21A2 2 0 0110.3 21"/></svg>
+        Uyarı Merkezi
+        <span class="badge-count" id="navAlertCount">0</span>
+      </div>
+      <div class="nav-item" data-page="settings" data-admin-auth="true" onclick="navigate('settings', this)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15A1.7 1.7 0 0021 12.9V11.1A1.7 1.7 0 0019.4 9L18.8 8.9A7.9 7.9 0 0017.9 7.2L18.4 6.6A1.7 1.7 0 0018.4 4.2L17 2.8A1.7 1.7 0 0014.6 2.8L14 3.3A7.9 7.9 0 0012.3 2.4L12.2 1.8A1.7 1.7 0 0010.1 0.2H8.3A1.7 1.7 0 006.6 1.8"/></svg>
+        Ayarlar
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="plan-card">
+        <b>Kurumsal Plan</b>
+        <span>18 / 250 suppliers tracked</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div id="topbar-title" class="topbar-title">Pano</div>
+      <div class="topbar-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21L16.5 16.5" stroke-linecap="round"/></svg>
+        <input type="text" placeholder="Tedarikçi, rapor veya ID ara">
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8C6 15 3 17 3 17H21C21 17 18 15 18 8Z" stroke-linejoin="round"/><path d="M13.7 21A2 2 0 0110.3 21"/></svg><span class="dot"></span></button>
+        <button class="icon-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8V12L14.5 14.5"/></svg></button>
+        <div class="user-chip">
+          <div class="avatar" id="userAvatar">--</div>
+          <div class="user-meta"><b id="currentUserName">Oturum</b><span id="currentUserRole">-</span></div>
+        </div>
+        <button class="icon-btn" title="Çıkış yap" onclick="logout()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 3H10C8.9 3 8 3.9 8 5V19C8 20.1 8.9 21 10 21H15"/><path d="M17 8L21 12L17 16"/><path d="M21 12H9"/></svg></button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ======================================================= -->
+      <!-- PAGE 1 - DASHBOARD -->
+      <!-- ======================================================= -->
+      <section id="page-dashboard" class="page active">
+        <div class="page-head">
+          <div>
+            <h1>Tedarikçi Performans Özeti</h1>
+            <p>Seçili yıl için PostgreSQL verilerinden yüklenen canlı tedarikçi özeti.</p>
+          </div>
+          <button class="btn btn-primary" data-write-auth="true" onclick="navigate('upload')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5V19M5 12H19" stroke-linecap="round"/></svg>
+            Veri Seti Yükle
+          </button>
+        </div>
+
+        <!-- KPI CARDS -->
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Toplam Tedarikçi</span>
+              <div class="kpi-icon" style="background:var(--primary-light);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8"><path d="M17 20V18C17 15.8 15.2 14 13 14H5C2.8 14 1 15.8 1 18V20" stroke-linecap="round"/><circle cx="9" cy="7" r="4"/><path d="M23 20V18C23 16.1 21.7 14.6 20 14.2"/><path d="M16 4.2C17.7 4.6 19 6.1 19 8C19 9.9 17.7 11.4 16 11.8"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value">18</div>
+            <div class="kpi-delta delta-up"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 19V5M5 12L12 5L19 12" stroke-linecap="round" stroke-linejoin="round"/></svg> 3 new this quarter</div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Yüksek Riskli Tedarikçiler</span>
+              <div class="kpi-icon" style="background:var(--high-bg);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--high)" stroke-width="1.8"><path d="M12 2L1 21H23L12 2Z" stroke-linejoin="round"/><path d="M12 9V13" stroke-linecap="round"/><circle cx="12" cy="16.5" r="0.9" fill="var(--high)"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value" style="color:var(--high);">4</div>
+            <div class="kpi-delta delta-down"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5V19M19 12L12 19L5 12" stroke-linecap="round" stroke-linejoin="round"/></svg> 1 more than last month</div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Ortalama Tedarikçi Skoru</span>
+              <div class="kpi-icon" style="background:var(--low-bg);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--low)" stroke-width="1.8"><path d="M12 2L14.6 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.4 8.5L12 2Z" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value">76.4</div>
+            <div class="kpi-delta delta-up"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 19V5M5 12L12 5L19 12" stroke-linecap="round" stroke-linejoin="round"/></svg> +2.1 vs last period</div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Toplam Olay</span>
+              <div class="kpi-icon" style="background:var(--medium-bg);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--medium)" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8V12L15 14"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value">27</div>
+            <div class="kpi-delta delta-flat"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12H19" stroke-linecap="round"/></svg> No change vs last period</div>
+          </div>
+        </div>
+
+        <!-- PROCUREMENT EXECUTIVE KPIs (country coverage, actions, alerts) -->
+        <div class="kpi-grid" id="dashboardExecRow" style="grid-template-columns:repeat(3,1fr);"></div>
+
+        <!-- CHARTS -->
+        <div class="grid-2">
+          <div class="card card-pad">
+            <div class="card-head">
+              <div>
+                <h3>Boyuta Göre Ortalama Performans</h3>
+                <div class="sub">Tüm tedarikçiler genelinde ortalama</div>
+              </div>
+            </div>
+            <div class="chart-box" style="height:250px;"><canvas id="chartBar"></canvas></div>
+          </div>
+
+          <div class="card card-pad">
+            <div class="card-head">
+              <div>
+                <h3>Risk Dağılımı</h3>
+                <div class="sub">Risk seviyesine göre tedarikçi payı</div>
+              </div>
+            </div>
+            <div class="chart-box" style="height:250px;"><canvas id="chartDonut"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid-2b">
+          <!-- TOP 5 HIGH RISK TABLE -->
+          <div class="card card-pad">
+            <div class="card-head">
+              <div>
+                <h3>En Riskli 5 Tedarikçi</h3>
+                <div class="sub">MCDM skoruna göre artan sıralama</div>
+              </div>
+              <a class="link-more" onclick="navigate('suppliers')">Tümünü görüntüle &rarr;</a>
+            </div>
+            <table>
+              <thead><tr><th>Tedarikçi</th><th>Risk</th><th>MCDM</th><th>Olaylar</th><th></th></tr></thead>
+              <tbody id="topRiskTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- RECENT UPLOAD -->
+          <div>
+            <div class="card card-pad upload-card">
+              <div class="card-head">
+                <h3>Son Veri Seti Yüklemesi</h3>
+              </div>
+              <div class="upload-title">supplier_dataset_2026_Q2.xlsx</div>
+              <div class="upload-meta">Son yüklenen veri seti ve analiz durumu backend üzerinden güncellenir.</div>
+              <div style="margin:14px 0;"><span class="status-pill status-ok">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17L4 12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Processed successfully</span>
+              </div>
+              <button class="btn btn-sm" style="width:100%; justify-content:center;">Veri setini yeniden analiz et</button>
+            </div>
+
+            <div class="card card-pad" style="margin-top:16px;">
+              <div class="card-head"><h3>Hızlı Aksiyonlar</h3></div>
+              <div class="qa-grid" style="grid-template-columns:1fr 1fr;">
+                <div class="qa-item" data-write-auth="true" onclick="navigate('upload')">
+                  <div class="qa-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M12 5V19M5 12H19" stroke-linecap="round"/></svg></div>
+                  <b>Veri Seti Yükle</b><span>Yeni tedarikçi verisi ekle</span>
+                </div>
+                <div class="qa-item" onclick="navigate('suppliers')">
+                  <div class="qa-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M7 20V10M12 20V4M17 20V14"/></svg></div>
+                  <b>Tedarikçileri Karşılaştır</b><span>Yan yana görünüm</span>
+                </div>
+                <div class="qa-item" onclick="navigate('suppliers')">
+                  <div class="qa-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M12 2L1 21H23L12 2Z" stroke-linejoin="round"/></svg></div>
+                  <b>Yüksek Risk Listesi</b><span>4 tedarikçi işaretlendi</span>
+                </div>
+                <div class="qa-item">
+                  <div class="qa-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M9 3H15M9 3C7 3 5.5 4 4.8 6L3 12L4.8 18C5.5 20 7 21 9 21H15C17 21 18.5 20 19.2 18L21 12L19.2 6C18.5 4 17 3 15 3"/></svg></div>
+                  <b>Rapor Oluştur</b><span>PDF özetini dışa aktar</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- PAGE 2 - UPLOAD DATASET -->
+      <!-- ======================================================= -->
+      <section id="page-upload" class="page">
+        <div class="page-head">
+          <div>
+            <h1>Tedarikçi Veri Seti Yükle</h1>
+            <p>Skorları, sıralamaları ve risk sınıflarını güncellemek için yeni bir dosya içe aktarın.</p>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="dropzone" id="dropzone">
+            <div class="dropzone-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8"><path d="M12 15V4M12 4L8 8M12 4L16 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15V18C4 19.1 4.9 20 6 20H18C19.1 20 20 19.1 20 18V15"/></svg>
+            </div>
+            <h3>Dosyanızı buraya sürükleyip bırakın</h3>
+            <p>veya bilgisayarınızdan seçmek için aşağıya tıklayın</p>
+            <span class="format-chip">.XLSX</span><span class="format-chip">.CSV</span>
+            <input type="file" id="datasetFileInput" accept=".csv,.xlsx" style="display:none;">
+            <div class="dz-browse"><button class="btn btn-primary" id="browseDatasetButton" type="button">Dosya Seç</button></div>
+          </div>
+
+          <div class="validation-list" id="validationList">
+            <div class="v-row v-ok">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0; margin-top:1px;"><path d="M20 6L9 17L4 12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div><b>CSV veya XLSX yüklemesi bekleniyor</b><span class="v-sub">13 giriş sütunu beklenir. Risk kategorisi ve MCDM skoru backend tarafından hesaplanır.</span></div>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="datasetReviewGrid" style="grid-template-columns:repeat(4,1fr); margin-bottom:18px; display:none;"></div>
+
+          <div class="card-head">
+            <div>
+              <h3>Önizleme — ilk 8 satır</h3>
+              <div class="sub" id="previewFilename">Henüz dosya yüklenmedi</div>
+            </div>
+          </div>
+          <div class="preview-wrap">
+            <table>
+              <thead>
+                <tr><th>Tedarikçi ID</th><th>Ülke</th><th>Yıl</th><th>Finansal</th><th>Teslimat</th><th>Kalite</th><th>Mevzuat</th><th>Sürdürülebilirlik</th><th>Olaylar</th><th>ERP İşlemleri</th></tr>
+              </thead>
+              <tbody id="previewTableBody"></tbody>
+            </table>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+            <button class="btn" onclick="downloadCurrentDatasetValidationReport()">Doğrulama Raporu</button>
+            <button class="btn btn-primary" id="analyzeDatasetButton" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" stroke-linejoin="round"/></svg>
+              Veri Setini Analiz Et
+            </button>
+          </div>
+        </div>
+        <div class="card card-pad" style="margin-top:18px;">
+          <div class="card-head">
+            <div>
+              <h3>Veri Seti Geçmişi</h3>
+              <div class="sub" id="datasetHistorySummary">Son yüklemeler</div>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Dosya</th><th>Durum</th><th>Satırlar</th><th>Uyarılar</th><th>Yükleme</th><th>Aksiyon</th></tr></thead>
+            <tbody id="datasetHistoryTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- PAGE 3 - SUPPLIER LIST -->
+      <!-- ======================================================= -->
+      <section id="page-suppliers" class="page">
+        <div class="page-head">
+          <div>
+            <h1>Tedarikçi Listesi</h1>
+            <p>Her tedarikçinin değerlendirmesinde arama, filtreleme ve detay inceleme yapın.</p>
+          </div>
+          <button class="btn btn-primary" data-write-auth="true" onclick="navigate('upload')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5V19M5 12H19" stroke-linecap="round"/></svg>
+            Veri Seti Yükle
+          </button>
+        </div>
+
+        <div class="card card-pad">
+          <div class="filters-row">
+            <div class="search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21L16.5 16.5" stroke-linecap="round"/></svg>
+              <input id="searchInput" type="text" placeholder="Tedarikçi ID veya ad ara" oninput="renderSupplierTable()">
+            </div>
+            <div class="select-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5H21M6 12H18M10 19H14" stroke-linecap="round"/></svg>
+              <select id="riskFilter" onchange="renderSupplierTable()">
+                <option value="all">Tüm Risk Kategorileri</option>
+                <option value="Low">Düşük</option>
+                <option value="Medium">Orta</option>
+                <option value="High">Yüksek</option>
+              </select>
+            </div>
+            <div class="select-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10H21M8 2V6M16 2V6"/></svg>
+              <select id="yearFilter" onchange="renderSupplierTable()">
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+              </select>
+            </div>
+            <span class="results-count" id="resultsCount"></span>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Tedarikçi ID</th>
+                <th class="th-sort" onclick="sortBy('financial')">Finansal <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M7 10L12 15L17 10"/></svg></th>
+                <th class="th-sort" onclick="sortBy('delivery')">Teslimat <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M7 10L12 15L17 10"/></svg></th>
+                <th class="th-sort" onclick="sortBy('quality')">Kalite <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M7 10L12 15L17 10"/></svg></th>
+                <th class="th-sort" onclick="sortBy('sustainability')">Sürdürülebilirlik <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M7 10L12 15L17 10"/></svg></th>
+                <th class="th-sort" onclick="sortBy('mcdm')">MCDM Skoru <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M7 10L12 15L17 10"/></svg></th>
+                <th>Risk Kategorisi</th>
+                <th>Aksiyon</th>
+              </tr>
+            </thead>
+            <tbody id="supplierTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- PAGE - COUNTRY RISK DASHBOARD -->
+      <!-- ======================================================= -->
+      <section id="page-countryrisk" class="page">
+        <div class="page-head">
+          <div>
+            <h1>Ülke Riski Pano</h1>
+            <p><span id="crCountryTotal">18</span> tedarik ülkesinde jeopolitik, ekonomik ve lojistik risk maruziyeti.</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="crKpiGrid"></div>
+
+        <div class="card card-pad" style="margin-bottom:16px;">
+          <div class="card-head">
+            <div><h3>Risk Bubble Map</h3><div class="sub">Balon boyutu tedarikçi sayısını, renk genel ülke riskini gösterir. Profil açmak için ülkeye tıklayın.</div></div>
+          </div>
+          <div class="map-wrap">
+            <div class="map-controls" aria-label="Map zoom controls">
+              <button class="map-control-btn" type="button" onclick="zoomWorldMap(1.25)" title="Yakınlaştır">+</button>
+              <button class="map-control-btn" type="button" onclick="zoomWorldMap(0.8)" title="Uzaklaştır">-</button>
+              <button class="map-control-btn" type="button" onclick="resetWorldMapView()" title="Sıfırla">⟲</button>
+            </div>
+            <div class="map-legend">
+              <span class="lg-item"><span class="dot" style="background:#16A34A;"></span>Düşük</span>
+              <span class="lg-item"><span class="dot" style="background:#D97706;"></span>Orta</span>
+              <span class="lg-item"><span class="dot" style="background:#DC2626;"></span>Yüksek</span>
+              <span class="lg-item"><span class="dot" style="background:#FF6B6B;"></span>Kritik</span>
+            </div>
+            <div id="worldMapHost" style="position:relative;"></div>
+            <div class="map-tip" id="mapTip"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card card-pad">
+            <div class="card-head"><div><h3>Ülke Riski Ranking</h3><div class="sub">En yüksek maruziyet önce</div></div></div>
+            <div id="countryRankList"></div>
+          </div>
+          <div class="card card-pad">
+            <div class="card-head"><div><h3>Risk ve Tedarikçi Yoğunluğu</h3><div class="sub">En büyük tedarikçi ağına sahip ülkeler</div></div></div>
+            <div class="chart-box" style="height:300px;"><canvas id="chartCountryConc"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head"><div><h3>En Riskli Ülkeler - Bileşen Dağılımı</h3><div class="sub">Politik, ekonomik, lojistik, afet, ticaret ve kur riski</div></div></div>
+          <div class="chart-box" style="height:280px;"><canvas id="chartCountryComponents"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- PAGE - COUNTRY PROFILE -->
+      <!-- ======================================================= -->
+      <section id="page-countryprofile" class="page">
+        <div class="breadcrumb"><a onclick="navigate('countryrisk')">Ülke Riski Pano</a> <span>/</span> <span id="cpCrumb">-</span></div>
+
+        <div class="card cp-header">
+          <div class="cp-flag" id="cpFlag">--</div>
+          <div style="flex:1;">
+            <div class="detail-id-row"><h1 id="cpName">-</h1><span class="badge" id="cpBadge">-</span></div>
+            <div class="detail-sub" id="cpSub">-</div>
+          </div>
+          <div class="overall-score-box">
+            <div class="num" id="cpScore">-</div>
+            <div class="lbl">Genel Ülke Riski</div>
+          </div>
+        </div>
+
+        <div class="kpi-mini-grid">
+          <div class="card kpi-mini"><div class="lbl">Buradan Tedarik Edilenler</div><div class="val" id="cpSupplierCount">-</div></div>
+          <div class="card kpi-mini"><div class="lbl">Ort. Tedarikçi Skoru</div><div class="val" id="cpAvgScore">-</div></div>
+          <div class="card kpi-mini"><div class="lbl">Risk Seviyesi</div><div class="val" id="cpLevel">-</div></div>
+          <div class="card kpi-mini"><div class="lbl">12 Aylık Eğilim</div><div class="val" id="cpTrend">-</div></div>
+        </div>
+
+        <div class="detail-grid">
+          <div class="card card-pad">
+            <div class="card-head"><div><h3>Risk Bileşenleri</h3><div class="sub">0-100 arası; yüksek değer daha yüksek risk anlamına gelir</div></div></div>
+            <div class="risk-comp-grid" id="cpComponents"></div>
+          </div>
+          <div class="card card-pad">
+            <div class="card-head"><div><h3>Ülke Riski Trend</h3><div class="sub">Simüle edilmiş 4 yıllık eğilim</div></div></div>
+            <div class="chart-box" style="height:230px;"><canvas id="chartCountryTrend"></canvas></div>
+          </div>
+        </div>
+
+        <div class="ai-panel">
+          <div class="ai-panel-head">
+            <div class="ai-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2L14.6 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.4 8.5L12 2Z" stroke-linejoin="round"/></svg></div>
+            <div><h3>YZ Ülke Özeti</h3><span>Mevcut risk bileşenleri ve tedarikçi yoğunluğundan oluşturulur</span></div>
+          </div>
+          <p class="ai-text" id="cpAiSummary">-</p>
+          <p class="ai-text" id="cpAiRecommendation" style="font-weight:600;">-</p>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head"><div><h3>Bu Ülkeden Tedarik Edilenler</h3></div></div>
+          <table>
+            <thead><tr><th>Tedarikçi ID</th><th>Skor</th><th>Risk</th><th>Olaylar</th><th></th></tr></thead>
+            <tbody id="cpSupplierTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- PAGE - SUPPLIER COMPARISON -->
+      <!-- ======================================================= -->
+      <section id="page-compare" class="page">
+        <div class="page-head">
+          <div><h1>Tedarikçi Karşılaştırma</h1><p>Yan yana karşılaştırmak için en fazla 4 tedarikçi seçin.</p></div>
+        </div>
+        <div class="card card-pad" style="margin-bottom:16px;">
+          <div class="compare-picker" id="comparePicker"></div>
+          <div class="compare-add">
+            <select id="compareAdd" onchange="addToCompare(this.value); this.value='';">
+              <option value="">+ Karşılaştırmaya tedarikçi ekle</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card card-pad">
+            <div class="card-head"><div><h3>Performans Radar Katmanı</h3></div></div>
+            <div class="chart-box" style="height:320px;"><canvas id="chartCompareRadar"></canvas></div>
+          </div>
+          <div class="card card-pad">
+            <div class="card-head"><div><h3>Geçmiş MCDM Eğilimi</h3></div></div>
+            <div class="chart-box" style="height:320px;"><canvas id="chartCompareHistory"></canvas></div>
+          </div>
+        </div>
+        <div class="card card-pad">
+          <div class="card-head"><div><h3>Yan Yana Metrikler</h3></div></div>
+          <table class="compare-table">
+            <thead><tr id="compareTableHead"></tr></thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- PAGE - AI ACTION CENTER -->
+      <!-- ======================================================= -->
+      <section id="page-actions" class="page">
+        <div class="page-head">
+          <div><h1>YZ Aksiyon Merkezi</h1><p>Aciliyet sırasına göre sistem tarafından üretilen satın alma aksiyonları.</p></div>
+        </div>
+        <div class="kpi-grid" id="actionsKpiGrid"></div>
+        <div class="card card-pad">
+          <div class="card-head"><div><h3>Önerilen Aksiyonlar</h3><div class="sub">Tedarikçi ve ülke risk sinyallerinden otomatik oluşturulur</div></div></div>
+          <div id="actionsList"></div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- PAGE - ALERT CENTER -->
+      <!-- ======================================================= -->
+      <section id="page-alerts" class="page">
+        <div class="page-head">
+          <div><h1>Uyarı Merkezi</h1><p>Tedarikçi ve ülke risk takibinden gelen gerçek zamanlı sinyaller.</p></div>
+        </div>
+        <div class="kpi-grid" id="alertsKpiGrid"></div>
+        <div class="card card-pad">
+          <div class="card-head">
+            <div><h3>Active Uyarılar</h3><div class="sub">En yeni önce</div></div>
+            <div class="select-box">
+              <select id="alertSeverityFilter" onchange="renderAlerts()">
+                <option value="all">Tüm Önem Seviyeleri</option>
+                <option value="critical">Kritik</option>
+                <option value="warning">Uyarı</option>
+                <option value="info">Bilgi</option>
+              </select>
+            </div>
+          </div>
+          <div id="alertsListFull"></div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- PAGE — SETTINGS -->
+      <!-- ======================================================= -->
+      <section id="page-settings" class="page">
+        <div class="page-head">
+          <div><h1>Kullanıcı Yönetimi</h1><p>Yerel MVP kullanıcılarını ve rollerini yönetin.</p></div>
+        </div>
+        <div class="grid-2">
+          <div class="card card-pad">
+            <div class="card-head"><div><h3>Yeni Kullanıcı</h3><div class="sub">Admin, analist veya görüntüleyici rolü atayın</div></div></div>
+            <div class="field"><label>Ad Soyad</label><input type="text" id="newUserName" placeholder="Ad Soyad"></div>
+            <div class="field"><label>E-posta</label><input type="email" id="newUserEmail" placeholder="kullanici@company.com"></div>
+            <div class="field"><label>Geçici Şifre</label><input type="password" id="newUserPassword" placeholder="En az 8 karakter"></div>
+            <div class="field"><label>Rol</label><select id="newUserRole"><option value="viewer">Görüntüleyici</option><option value="analyst">Analist</option><option value="admin">Yönetici</option></select></div>
+            <div id="userSettingsMessage" class="v-sub" style="min-height:18px; margin:8px 0 14px;"></div>
+            <button class="btn btn-primary" id="createUserButton" type="button">Kullanıcı Oluştur</button>
+          </div>
+          <div class="card card-pad">
+            <div class="card-head"><div><h3>Kullanıcılar</h3><div class="sub" id="userListSummary">Yükleniyor</div></div></div>
+            <table>
+              <thead><tr><th>Kullanıcı</th><th>Rol</th><th>Durum</th><th>Aksiyon</th></tr></thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- PAGE 4 - SUPPLIER DETAIL -->
+      <!-- ======================================================= -->
+      <section id="page-detail" class="page">
+        <div class="breadcrumb"><a onclick="navigate('suppliers')">Tedarikçi Listesi</a> <span>/</span> <span id="crumbId">-</span></div>
+
+        <div class="card detail-header">
+          <div>
+            <div class="detail-id-row">
+              <h1 id="detailName">-</h1>
+              <span class="badge" id="detailBadge">-</span>
+            </div>
+            <div class="detail-sub" id="detailSub">-</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:28px;">
+            <div class="overall-score-box">
+              <div class="num" id="detailScore">-</div>
+              <div class="lbl">Birleşik Risk Skoru</div>
+            </div>
+            <button class="btn" onclick="downloadSupplierReport()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H15M9 3C7 3 5.5 4 4.8 6L3 12L4.8 18C5.5 20 7 21 9 21H15C17 21 18.5 20 19.2 18L21 12L19.2 6C18.5 4 17 3 15 3"/></svg>
+              Raporu Dışa Aktar
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-mini-grid">
+          <div class="card kpi-mini"><div class="lbl">Ülke</div><div class="val" id="detailCountry" style="font-size:15px;">-</div></div>
+          <div class="card kpi-mini"><div class="lbl">Ülke Riski Skoru</div><div class="val" id="detailCountryRisk">-</div></div>
+          <div class="card kpi-mini"><div class="lbl">Olay Sayısı</div><div class="val" id="detailIncidents">-</div></div>
+          <div class="card kpi-mini"><div class="lbl">Önceki Risk Seviyesi</div><div class="val" id="detailPastRisk">-</div></div>
+        </div>
+
+        <div class="detail-grid">
+          <div class="card card-pad">
+            <div class="card-head">
+              <div><h3>Performans Radarı</h3><div class="sub">Geçerli yılın 5 boyuttaki skoru</div></div>
+            </div>
+            <div class="chart-box" style="height:270px;"><canvas id="chartRadar"></canvas></div>
+          </div>
+          <div class="card card-pad">
+            <div class="card-head">
+              <div><h3>Geçmiş Performans</h3><div class="sub">Birleşik risk skoru eğilimi, 2023–2026</div></div>
+            </div>
+            <div class="chart-box" style="height:270px;"><canvas id="chartHistory"></canvas></div>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <div class="card card-pad">
+            <div class="card-head"><h3>Boyut Dağılımı</h3></div>
+            <div class="dim-list" id="dimList"></div>
+          </div>
+          <div class="card card-pad">
+            <div class="card-head"><div><h3>Açıklanabilir YZ — Risk Katkısı</h3><div class="sub">Her faktörün toplam risk skorunu nasıl etkilediği</div></div></div>
+            <div class="contrib-list" id="contribList"></div>
+            <div class="contrib-total"><span>Toplam Risk Skoru</span><span id="contribTotal">-</span></div>
+          </div>
+        </div>
+
+        <div class="grid-2b" style="margin-bottom:16px;">
+          <div class="card card-pad">
+            <div class="card-head">
+              <div><h3>Tahmini Risk — Sonraki Çeyrek</h3><div class="sub">Eğilim ve ülke sinyallerine göre model tahmini yön</div></div>
+            </div>
+            <div class="predict-box">
+              <div class="predict-arrow" id="predictArrowBox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 19V5M5 12L12 5L19 12" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div>
+                <div class="predict-num" id="predictNum">-</div>
+                <div class="country-meta" id="predictMeta">-</div>
+              </div>
+              <div style="margin-left:auto; max-width:280px;">
+                <div class="country-meta" id="predictReason">-</div>
+              </div>
+            </div>
+          </div>
+          <div class="card card-pad">
+            <div class="card-head"><h3>Tedarikçi Zaman Çizelgesi</h3></div>
+            <div id="detailTimeline" style="font-size:12.5px; color:var(--text-2); display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+
+        <div class="ai-panel">
+          <div class="ai-panel-head">
+            <div class="ai-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M12 3L13.8 9.2L20 11L13.8 12.8L12 19L10.2 12.8L4 11L10.2 9.2L12 3Z" stroke-linejoin="round"/></svg>
+            </div>
+            <div><h3>YZ Önerisi</h3><span>Gemini etkinse harici YZ, aksi halde kural tabanlı öneriler kullanılır</span></div>
+          </div>
+          <p class="ai-text" id="aiRecommendationText">-</p>
+          <div class="ai-tags" id="aiTags"></div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head"><div><h3>Önerilen Aksiyonlar</h3><div class="sub">Bu tedarikçi için sistem tarafından üretilen satın alma aksiyonları</div></div></div>
+          <div id="detailActions"></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const YEARS = [2023, 2024, 2025, 2026];
+let SUPPLIER_COUNT = 0;
+
+/* ============================================================
+   COUNTRY RISK ENGINE
+   Reusable, data-driven - nothing about scoring is hardcoded
+   per-country; every country is scored through the same formula.
+   ============================================================ */
+const COUNTRY_RISK_WEIGHTS = { political:0.25, economic:0.20, logistics:0.15, natural:0.15, trade:0.15, currency:0.10 };
+
+const COUNTRIES_RAW = {
+  'Brazil':          { code: 'BR', flag: '🇧🇷', region: 'South America', lat: -14.2, lon: -51.9 },
+  'Canada':          { code: 'CA', flag: '🇨🇦', region: 'North America', lat: 56.1, lon: -106.3 },
+  'China':           { code: 'CN', flag: '🇨🇳', region: 'Asia Pacific', lat: 35.9, lon: 104.2 },
+  'Czechia':         { code: 'CZ', flag: '🇨🇿', region: 'Europe', lat: 49.8, lon: 15.5 },
+  'France':          { code: 'FR', flag: '🇫🇷', region: 'Europe', lat: 46.2, lon: 2.2 },
+  'Germany':         { code: 'DE', flag: '🇩🇪', region: 'Europe', lat: 51.2, lon: 10.5 },
+  'India':           { code: 'IN', flag: '🇮🇳', region: 'Asia Pacific', lat: 20.6, lon: 78.9 },
+  'Italy':           { code: 'IT', flag: '🇮🇹', region: 'Europe', lat: 41.9, lon: 12.6 },
+  'Japan':           { code: 'JP', flag: '🇯🇵', region: 'Asia Pacific', lat: 36.2, lon: 138.3 },
+  'Malaysia':        { code: 'MY', flag: '🇲🇾', region: 'Asia Pacific', lat: 4.2, lon: 101.9 },
+  'Mexico':          { code: 'MX', flag: '🇲🇽', region: 'North America', lat: 23.6, lon: -102.6 },
+  'Netherlands':     { code: 'NL', flag: '🇳🇱', region: 'Europe', lat: 52.1, lon: 5.3 },
+  'Poland':          { code: 'PL', flag: '🇵🇱', region: 'Europe', lat: 52.1, lon: 19.1 },
+  'Romania':         { code: 'RO', flag: '🇷🇴', region: 'Europe', lat: 45.9, lon: 24.9 },
+  'South Africa':    { code: 'ZA', flag: '🇿🇦', region: 'Africa', lat: -30.6, lon: 22.9 },
+  'South Korea':     { code: 'KR', flag: '🇰🇷', region: 'Asia Pacific', lat: 36.5, lon: 127.8 },
+  'Spain':           { code: 'ES', flag: '🇪🇸', region: 'Europe', lat: 40.5, lon: -3.7 },
+  'Taiwan':          { code: 'TW', flag: '🇹🇼', region: 'Asia Pacific', lat: 23.7, lon: 121.0 },
+  'Thailand':        { code: 'TH', flag: '🇹🇭', region: 'Asia Pacific', lat: 15.9, lon: 101.0 },
+  'Turkey':          { code: 'TR', flag: '🇹🇷', region: 'Europe / Middle East', lat: 39.0, lon: 35.2 },
+  'United Kingdom':  { code: 'GB', flag: '🇬🇧', region: 'Europe', lat: 55.4, lon: -3.4 },
+  'United States':   { code: 'US', flag: '🇺🇸', region: 'North America', lat: 39.8, lon: -98.6 },
+  'USA':             { code: 'US', flag: '🇺🇸', region: 'North America', lat: 39.8, lon: -98.6 },
+  'Vietnam':         { code: 'VN', flag: '🇻🇳', region: 'Asia Pacific', lat: 14.1, lon: 108.3 },
+};
+
+const COUNTRY_ALIASES = {
+  'america': 'United States',
+  'czech republic': 'Czechia',
+  'south korea': 'South Korea',
+  'the netherlands': 'Netherlands',
+  'turkiye': 'Turkey',
+  'türkiye': 'Turkey',
+  'u.s.': 'United States',
+  'u.s.a.': 'United States',
+  'uk': 'United Kingdom',
+  'united states of america': 'United States',
+  'us': 'United States',
+  'usa': 'United States',
+};
+
+function normalizeCountryName(name){
+  return String(name || '').trim().replace(/\s+/g, ' ');
+}
+
+function getCountryMeta(name){
+  const normalized = normalizeCountryName(name);
+  if (COUNTRIES_RAW[normalized]) return COUNTRIES_RAW[normalized];
+  const alias = COUNTRY_ALIASES[normalized.toLowerCase()];
+  if (alias && COUNTRIES_RAW[alias]) return COUNTRIES_RAW[alias];
+  return {};
+}
+
+function countryCodeFor(name, fallback){
+  if (fallback.code) return fallback.code;
+  return normalizeCountryName(name).slice(0, 2).toUpperCase() || '--';
+}
+
+function computeCountryRiskScore(c){
+  let score = 0;
+  Object.keys(COUNTRY_RISK_WEIGHTS).forEach(k => { score += c[k] * COUNTRY_RISK_WEIGHTS[k]; });
+  return Math.round(score);
+}
+function categorizeCountryRisk(score){
+  if (score <= 25) return 'Low';
+  if (score <= 45) return 'Medium';
+  if (score <= 65) return 'High';
+  return 'Critical';
+}
+function countryRiskLevel(score){ return Math.min(5, Math.max(1, Math.ceil(score / 20))); }
+
+const COUNTRIES = {};
+Object.keys(COUNTRIES_RAW).forEach(name => {
+  const c = COUNTRIES_RAW[name];
+  const overall = computeCountryRiskScore(c);
+  COUNTRIES[name] = Object.assign({ name, overall, category: categorizeCountryRisk(overall), level: countryRiskLevel(overall) }, c);
+});
+const COUNTRY_NAMES = Object.keys(COUNTRIES);
+
+let SUPPLIERS = [];
+let sortState = { key: 'mcdm', dir: 'asc' };
+let currentDetailId = null;
+let currentCountry = null;
+let compareIds = [];
+
+/* ============================================================
+   EXPLAINABLE AI - RISK CONTRIBUTION ENGINE
+   ============================================================ */
+function computeContribution(supplier, year){
+  const d = supplier.history[year];
+  const baseline = 50;
+  const raw = [
+    { name:'Finansal İstikrar', val: (d.financial - 70) * 0.22 },
+    { name:'Teslimat Performansı', val: (d.delivery - 70) * 0.24 },
+    { name:'Kalite Uyumu', val: (d.quality - 70) * 0.22 },
+    { name:'Mevzuata Uyum', val: (d.regulatory - 70) * 0.17 },
+    { name:'Sürdürülebilirlik', val: (d.sustainability - 70) * 0.15 },
+    { name:'Incidents', val: -d.incidents * 1.3 },
+    { name:'Ülke Riski (' + supplier.country + ')', val: (50 - d.countryRisk) * 0.3 }
+  ];
+  const rawSum = raw.reduce((s,r) => s + r.val, 0);
+  const target = d.mcdm - baseline;
+  const scale = rawSum !== 0 ? target / rawSum : 0;
+  const scaled = raw.map(r => ({ name: r.name, val: Math.round(r.val * scale) }));
+  return { items: scaled, total: d.mcdm };
+}
+
+/* ============================================================
+   PREDICTIVE RISK ENGINE
+   ============================================================ */
+function computePrediction(supplier){
+  const cur = supplier.history[2026].mcdm;
+  const prev = supplier.history[2025].mcdm;
+  const delta = cur - prev;
+  const trend = COUNTRIES[supplier.country].trend;
+  const trendAdj = trend === 'Worsening' ? -2 : trend === 'Improving' ? 1.5 : 0;
+  const predicted = Math.max(0, Math.min(100, Math.round(cur + delta * 0.5 + trendAdj)));
+  const direction = predicted > cur ? 'up' : predicted < cur ? 'down' : 'flat';
+  const category = predicted >= 75 ? 'Low' : predicted >= 55 ? 'Medium' : 'High';
+  const probability = Math.min(95, Math.round(60 + Math.abs(delta) * 3));
+  const reason = 'Based on a ' + (delta >= 0 ? '+' : '') + delta + '-point year-over-year trend and a ' +
+    trend.toLowerCase() + ' risk trajectory in ' + supplier.country + ', the model projects ' + category.toLowerCase() +
+    ' risk (yaklaşık ' + predicted + ') for next quarter with ' + probability + '% güven.';
+  return { predicted, direction, category, probability, reason };
+}
+
+/* ============================================================
+   AI ACTION RECOMMENDATION ENGINE
+   ============================================================ */
+function recommendActionsForSupplier(supplier){
+  const d = supplier.history[2026];
+  const country = COUNTRIES[supplier.country];
+  const actions = [];
+  if (d.riskCat === 'High') actions.push({ label:'Escalate ' + supplier.id + ' to Category Manager for formal review', tag:'Escalate', priority:3, color:'var(--high)' });
+  if (d.incidents >= 5) actions.push({ label:'Increase inspection frequency for ' + supplier.id, tag:'Inspect', priority:2, color:'var(--medium)' });
+  if (d.riskCat !== 'Low') actions.push({ label:'Identify a backup supplier outside ' + supplier.country, tag:'Diversify', priority:2, color:'var(--primary)' });
+  if (country.category === 'High' || country.category === 'Critical') actions.push({ label:'Audit sourcing concentration in ' + supplier.country + ' (' + country.category + ' country risk)', tag:'Audit', priority:3, color:'var(--high)' });
+  if (d.riskCat === 'Low' && country.category === 'Low') actions.push({ label:'Approve ' + supplier.id + ' for continued long-term sourcing', tag:'Approve', priority:1, color:'var(--low)' });
+  actions.push({ label:'Schedule monthly monitoring review for ' + supplier.id, tag:'Monitor', priority:1, color:'var(--text-3)' });
+  return actions;
+}
+
+function buildActionCenter(){
+  const list = [];
+  SUPPLIERS.forEach(s => {
+    recommendActionsForSupplier(s).forEach(a => list.push(Object.assign({ supplierId: s.id, supplierName: s.name, country: s.country }, a)));
+  });
+  return list.sort((a,b) => b.priority - a.priority);
+}
+const ACTIONS = buildActionCenter();
+
+/* ============================================================
+   ALERT ENGINE
+   ============================================================ */
+function buildUyarılar(){
+  const alerts = [];
+  SUPPLIERS.forEach(s => {
+    const cur = s.history[2026], prev = s.history[2025];
+    if (cur.mcdm < prev.mcdm - 5){
+      alerts.push({ sev:'critical', title: s.id + ' score dropped sharply', desc: s.name + '\u2019s blended risk score fell from ' + prev.mcdm + ' to ' + cur.mcdm + ' between 2025 and 2026.', ref:s.id, kind:'supplier' });
+    }
+    if (prev.riskCat !== 'High' && cur.riskCat === 'High'){
+      alerts.push({ sev:'critical', title: s.id + ' yüksek riske geçti', desc: s.name + ' bu raporlama döneminde Yüksek Risk olarak yeniden sınıflandırıldı.', ref:s.id, kind:'supplier' });
+    }
+    if (cur.incidents >= 7){
+      alerts.push({ sev:'warning', title: 'Elevated incident count at ' + s.id, desc: s.name + ' recorded ' + cur.incidents + ' incidents in the current period, above the fleet threshold of 7.', ref:s.id, kind:'supplier' });
+    }
+    if (cur.sustainability < 45){
+      alerts.push({ sev:'warning', title: 'Sustainability below threshold at ' + s.id, desc: s.name + ' scored ' + cur.sustainability + ' on sustainability, below the 45-point compliance floor.', ref:s.id, kind:'supplier' });
+    }
+  });
+  Object.values(COUNTRIES).forEach(c => {
+    if (c.trend === 'Worsening' && (c.category === 'Medium' || c.category === 'High' || c.category === 'Critical')){
+      alerts.push({ sev: (c.category==='High'||c.category==='Critical') ? 'critical':'warning', title: c.name + ' country risk increasing', desc: 'Overall risk trend for ' + c.name + ' is worsening and currently rated ' + c.category + ' (' + c.overall + '/100).', ref:c.name, kind:'country' });
+    }
+  });
+  alerts.push({ sev:'info', title: 'Veri seti senkronizasyonu tamamlandı', desc: 'supplier_dataset_2026_Q2.xlsx başarıyla işlendi - 18 satır, 13 giriş sütunu, 6 validasyon uyarısı çözüldü.', ref:'-', kind:'system' });
+  return alerts;
+}
+const ALERTS = buildUyarılar();
+let currentUser = null;
+
+/* ============================================================
+   AUTHENTICATION (Phase 2 local auth)
+   ============================================================ */
+const ROLE_LABELS = {
+  admin: 'Yönetici',
+  analyst: 'Analist',
+  viewer: 'Görüntüleyici'
+};
+
+function userInitials(user){
+  const source = (user.full_name || user.email || '').trim();
+  if (!source) return '--';
+  const parts = source.replace(/@.*/, '').split(/[.\s_-]+/).filter(Boolean);
+  return parts.slice(0, 2).map(part => part.charAt(0).toUpperCase()).join('');
+}
+
+function applyRoleVisibility(user){
+  const canWrite = ['admin', 'analyst'].includes(user.role);
+  const isAdmin = user.role === 'admin';
+  document.querySelectorAll('[data-write-auth="true"]').forEach(el => {
+    el.style.display = canWrite ? '' : 'none';
+  });
+  document.querySelectorAll('[data-admin-auth="true"]').forEach(el => {
+    el.style.display = isAdmin ? '' : 'none';
+  });
+  const uploadPageActive = document.getElementById('page-upload')?.classList.contains('active');
+  const settingsPageActive = document.getElementById('page-settings')?.classList.contains('active');
+  if ((!canWrite && uploadPageActive) || (!isAdmin && settingsPageActive)) navigate('dashboard');
+}
+
+function applyAuthenticatedUser(user){
+  currentUser = user;
+  document.getElementById('userAvatar').textContent = userInitials(user);
+  document.getElementById('currentUserName').textContent = user.full_name || user.email;
+  document.getElementById('currentUserRole').textContent = ROLE_LABELS[user.role] || user.role;
+  applyRoleVisibility(user);
+}
+
+function showLogin(message){
+  currentUser = null;
+  SupplierIQApi.clearToken();
+  document.getElementById('appRoot').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  if (message) {
+    const err = document.getElementById('loginError');
+    err.textContent = message;
+    err.classList.add('show');
+  }
+}
+
+function startSession(user){
+  applyAuthenticatedUser(user);
+  document.getElementById('loginError').classList.remove('show');
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appRoot').style.display = 'flex';
+  initApp();
+}
+
+async function attemptLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPassword').value;
+  const err = document.getElementById('loginError');
+  if (!email || !pass){
+    err.textContent = 'E-posta ve şifre zorunludur.';
+    err.classList.add('show');
+    return;
+  }
+  try {
+    err.classList.remove('show');
+    const payload = await SupplierIQApi.login(email, pass);
+    startSession(payload.user);
+  } catch (error) {
+    err.textContent = error.message || 'Giriş başarısız.';
+    err.classList.add('show');
+  }
+}
+function logout(){
+  showLogin();
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+const TITLES = {
+  dashboard:'Pano', upload:'Veri Seti Yükle', suppliers:'Tedarikçi Listesi', detail:'Tedarikçi Detayı',
+  countryrisk:'Ülke Riski Pano', countryprofile:'Ülke Profili', compare:'Tedarikçi Karşılaştırma',
+  actions:'YZ Aksiyon Merkezi', alerts:'Uyarı Merkezi', settings:'Ayarlar'
+};
+
+function navigate(page, el){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('topbar-title').textContent = TITLES[page];
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  else {
+    const match = document.querySelector('.nav-item[data-page="' + page + '"]');
+    if (match) match.classList.add('active');
+    else if (page === 'countryprofile'){
+      const cr = document.querySelector('.nav-item[data-page="countryrisk"]');
+      if (cr) cr.classList.add('active');
+    } else if (page === 'detail'){
+      const sup = document.querySelector('.nav-item[data-page="suppliers"]');
+      if (sup) sup.classList.add('active');
+    }
+  }
+  window.scrollTo(0,0);
+  if (page === 'dashboard') setTimeout(renderDashboard, 0);
+  if (page === 'suppliers') setTimeout(renderSupplierTable, 0);
+  if (page === 'upload') setTimeout(renderDatasetHistory, 0);
+  if (page === 'countryrisk') setTimeout(renderCountryRiskDashboard, 0);
+  if (page === 'compare') setTimeout(renderCompare, 0);
+  if (page === 'actions') setTimeout(renderActions, 0);
+  if (page === 'alerts') setTimeout(renderAlerts, 0);
+  if (page === 'settings') setTimeout(renderSettings, 0);
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function escapeHtml(value){
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+}
+
+function badgeHtml(risk){
+  const cls = risk === 'Low' ? 'badge-low' : risk === 'Medium' ? 'badge-medium' : 'badge-high';
+  const labels = { Low:'Düşük', Medium:'Orta', High:'Yüksek' };
+  return '<span class="badge ' + cls + '">' + (labels[risk] || risk) + '</span>';
+}
+function riskBadgeHtml(cat){
+  const labels = { Low:'Düşük', Medium:'Orta', High:'Yüksek', Critical:'Kritik' };
+  return '<span class="risk-badge risk-' + cat + '">' + (labels[cat] || cat) + '</span>';
+}
+function scoreCell(val){
+  return '<div class="score-cell"><div class="score-bar"><span style="width:' + val + '%"></span></div><span class="score-num mono">' + val + '</span></div>';
+}
+function riskColor(cat){
+  return cat === 'Low' ? '#16A34A' : cat === 'Medium' ? '#D97706' : cat === 'High' ? '#DC2626' : '#8B1E1E';
+}
+function trendChip(trend){
+  const cls = trend === 'Worsening' ? 'trend-up' : trend === 'Improving' ? 'trend-down' : 'trend-flat';
+  const arrow = trend === 'Worsening' ? '▲' : trend === 'Improving' ? '▼' : '-';
+  const labels = { Worsening:'Kötüleşiyor', Improving:'İyileşiyor', Stable:'Stabil' };
+  return '<span class="trend-chip ' + cls + '">' + arrow + ' ' + (labels[trend] || trend) + '</span>';
+}
+function suppliersInCountry(name){
+  return SUPPLIERS.filter(s => s.country === name);
+}
+
+/* ============================================================
+   DASHBOARD RENDER (Executive / Procurement KPIs)
+   ============================================================ */
+let barChart, donutChart;
+function renderDashboard(){
+  const year = 2026;
+  const rows = SUPPLIERS.map(s => ({ id: s.id, ...s.history[year] }));
+
+  const highRiskCount = rows.filter(r => r.riskCat === 'High').length;
+  const avgScore = (rows.reduce((s,r) => s + r.mcdm, 0) / rows.length).toFixed(1);
+  const totalIncidents = rows.reduce((s,r) => s + r.incidents, 0);
+  const criticalActions = ACTIONS.filter(a => a.priority === 3).length;
+  const openAlerts = ALERTS.filter(a => a.sev === 'critical' || a.sev === 'warning').length;
+  const countriesCovered = new Set(SUPPLIERS.map(s => s.country)).size;
+
+  const grid = document.getElementById('dashboardExecRow');
+  if (grid){
+    grid.innerHTML = [
+      { label:'Kapsanan Ülkeler', value: countriesCovered, sub: countriesCovered + ' of 18 tracked in Ülke Riski Engine', color:'var(--primary)', bg:'var(--primary-light)' },
+      { label:'Bekleyen Kritik Aksiyonlar', value: criticalActions, sub: criticalActions + ' bu hafta eskalasyon gerektiriyor', color:'var(--high)', bg:'var(--high-bg)' },
+      { label:'Açık Uyarılar', value: openAlerts, sub: openAlerts + ' tedarikçiler ve ülkeler genelinde aktif sinyal', color:'var(--medium)', bg:'var(--medium-bg)' }
+    ].map(k => `
+      <div class="card kpi-card">
+        <div class="kpi-top"><span class="kpi-label">${k.label}</span></div>
+        <div class="kpi-value" style="color:${k.color};">${k.value}</div>
+        <div class="kpi-delta delta-flat">${k.sub}</div>
+      </div>`).join('');
+  }
+
+  // Top 5 high risk
+  const topRisk = [...rows].sort((a,b) => a.mcdm - b.mcdm).slice(0,5);
+  document.getElementById('topRiskTableBody').innerHTML = topRisk.map(r => `
+    <tr>
+      <td class="id-cell">${r.id}</td>
+      <td>${badgeHtml(r.riskCat)}</td>
+      <td class="mono" style="font-weight:600;">${r.mcdm}</td>
+      <td class="mono">${r.incidents}</td>
+      <td><button class="view-btn" onclick="openDetail('${r.id}')">Görüntüle</button></td>
+    </tr>`).join('');
+
+  // Bar chart - avg performance by dimension
+  const dims = ['financial','delivery','quality','regulatory','sustainability'];
+  const dimLabels = ['Finansal İstikrar','Teslimat Performansı','Kalite Uyumu','Mevzuata Uyum','Sürdürülebilirlik'];
+  const avgs = dims.map(d => Math.round(rows.reduce((s,r) => s + r[d], 0) / rows.length));
+
+  if (barChart) barChart.destroy();
+  barChart = new Chart(document.getElementById('chartBar'), {
+    type: 'bar',
+    data: { labels: dimLabels, datasets: [{ data: avgs, backgroundColor: '#2563EB', borderRadius: 6, barThickness: 18 }] },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display:false }, tooltip:{ backgroundColor:'#0F172A', padding:10, cornerRadius:8 } },
+      scales: {
+        x: { min:0, max:100, grid:{ color:'#EEF1F6' }, ticks:{ color:'#94A0B2', font:{ size:11 } } },
+        y: { grid:{ display:false }, ticks:{ color:'#334155', font:{ size:12, weight:600 } } }
+      }
+    }
+  });
+
+  // Donut chart - risk distribution
+  const counts = { Low:0, Medium:0, High:0 };
+  rows.forEach(r => counts[r.riskCat]++);
+  if (donutChart) donutChart.destroy();
+  donutChart = new Chart(document.getElementById('chartDonut'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Düşük Risk','Orta Risk','Yüksek Risk'],
+      datasets: [{ data: [counts.Low, counts.Medium, counts.High], backgroundColor:['#16A34A','#D97706','#DC2626'], borderWidth:3, borderColor:'#fff' }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false, cutout:'68%',
+      plugins: {
+        legend: { position:'bottom', labels:{ usePointStyle:true, pointStyle:'circle', boxWidth:8, padding:16, color:'#334155', font:{ size:12, weight:600 } } },
+        tooltip:{ backgroundColor:'#0F172A', padding:10, cornerRadius:8 }
+      }
+    }
+  });
+
+  document.getElementById('navSupplierCount').textContent = SUPPLIER_COUNT;
+  document.getElementById('navActionCount').textContent = criticalActions;
+  document.getElementById('navAlertCount').textContent = openAlerts;
+}
+
+/* ============================================================
+   SUPPLIER LIST RENDER
+   ============================================================ */
+function sortBy(key){
+  sortState.dir = (sortState.key === key && sortState.dir === 'asc') ? 'desc' : 'asc';
+  sortState.key = key;
+  renderSupplierTable();
+}
+
+function renderSupplierTable(){
+  const year = parseInt(document.getElementById('yearFilter').value);
+  const search = document.getElementById('searchInput').value.trim().toLowerCase();
+  const riskFilter = document.getElementById('riskFilter').value;
+
+  let rows = SUPPLIERS.map(s => ({ id: s.id, country: s.country, ...s.history[year] }));
+  if (search) rows = rows.filter(r => r.id.toLowerCase().includes(search) || r.country.toLowerCase().includes(search));
+  if (riskFilter !== 'all') rows = rows.filter(r => r.riskCat === riskFilter);
+
+  rows.sort((a,b) => {
+    const v = (a[sortState.key] - b[sortState.key]) * (sortState.dir === 'asc' ? 1 : -1);
+    return v;
+  });
+
+  document.getElementById('resultsCount').textContent = rows.length + ' of ' + SUPPLIER_COUNT + ' suppliers';
+  document.getElementById('supplierTableBody').innerHTML = rows.map(r => `
+    <tr>
+      <td class="id-cell">${r.id}<div class="country-meta">${COUNTRIES[r.country].flag} ${r.country}</div></td>
+      <td>${scoreCell(r.financial)}</td>
+      <td>${scoreCell(r.delivery)}</td>
+      <td>${scoreCell(r.quality)}</td>
+      <td>${scoreCell(r.sustainability)}</td>
+      <td class="mono" style="font-weight:700; font-size:14px;">${r.mcdm}</td>
+      <td>${badgeHtml(r.riskCat)}</td>
+      <td><button class="view-btn" onclick="openDetail('${r.id}')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 12S5 5 12 5S22 12 22 12S19 19 12 19S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+        Görüntüle</button></td>
+    </tr>`).join('');
+}
+
+/* ============================================================
+   SUPPLIER DETAIL RENDER
+   ============================================================ */
+let radarChart, historyChart;
+const RECOMMENDATIONS = {
+  Low: (s) => `${s.name} demonstrates strong, consistent performance across financial and delivery dimensions, with no material compliance concerns in the current period. Its operating country, ${s.country}, carries a ${COUNTRIES[s.country].category.toLowerCase()} risk profile. Recommended for continued long-term collaboration, with standard annual review cadence.`,
+  Medium: (s) => `${s.name} shows solid delivery reliability but moderate sustainability performance relative to fleet average. Sourcing is based in ${s.country}, rated ${COUNTRIES[s.country].category.toLowerCase()} risk (${COUNTRIES[s.country].overall}/100). Recommended for continued collaboration with a periodic sustainability review and closer monitoring of incident trends.`,
+  High: (s) => `${s.name} azalan mevzuata uyum, tedarikçi ortalamasının üzerindeki olay sayısı ve ${s.country} ülke maruziyeti nedeniyle yüksek risk gösteriyor. Yenileme öncesinde resmi düzeltici aksiyon planı, üç aylık yeniden değerlendirme ve çeşitlendirme incelemesi önerilir.`
+};
+
+function openDetail(id){
+  currentDetailId = id;
+  const supplier = SUPPLIERS.find(s => s.id === id);
+  const year = 2026;
+  const d = supplier.history[year];
+  const country = COUNTRIES[supplier.country];
+
+  document.getElementById('crumbId').textContent = id;
+  document.getElementById('detailName').textContent = supplier.name;
+  document.getElementById('detailSub').textContent = id + ' - Raporlama Yılı ' + year + ' - ' + supplier.industry + ' - ' + country.flag + ' ' + supplier.country;
+  document.getElementById('detailBadge').outerHTML = badgeHtml(d.riskCat).replace('<span class="badge', '<span id="detailBadge" class="badge');
+  document.getElementById('detailScore').textContent = d.mcdm;
+  document.getElementById('detailCountry').innerHTML = country.flag + ' ' + supplier.country;
+  document.getElementById('detailCountryRisk').innerHTML = country.overall + ' <span style="font-size:11px; font-weight:600; color:var(--text-3);">(' + country.category + ')</span>';
+  document.getElementById('detailIncidents').textContent = d.incidents;
+  document.getElementById('detailPastRisk').textContent = supplier.history[2025].riskCat;
+
+  // Dimension breakdown
+  const dims = [
+    ['Finansal İstikrar', d.financial],
+    ['Teslimat Performansı', d.delivery],
+    ['Kalite Uyumu', d.quality],
+    ['Mevzuata Uyum', d.regulatory],
+    ['Sürdürülebilirlik', d.sustainability]
+  ];
+  document.getElementById('dimList').innerHTML = dims.map(([name, val]) => `
+    <div class="dim-row">
+      <span class="dname">${name}</span>
+      <div class="dbar"><span style="width:${val}%; background:${val < 55 ? '#DC2626' : val < 75 ? '#D97706' : '#2563EB'}"></span></div>
+      <span class="dval">${val}</span>
+    </div>`).join('');
+
+  // Explainable AI contribution
+  const contrib = computeContribution(supplier, year);
+  const maxAbs = Math.max(10, ...contrib.items.map(c => Math.abs(c.val)));
+  document.getElementById('contribList').innerHTML = contrib.items.map(c => {
+    const pct = Math.min(48, Math.abs(c.val) / maxAbs * 48);
+    const positive = c.val >= 0;
+    const left = positive ? '50%' : (50 - pct) + '%';
+    const color = positive ? 'var(--low)' : 'var(--high)';
+    return `
+    <div class="contrib-row">
+      <span class="cname">${c.name}</span>
+      <div class="contrib-track"><div class="mid"></div><div class="contrib-fill" style="left:${left}; width:${pct}%; background:${color};"></div></div>
+      <span class="contrib-val" style="color:${color};">${c.val >= 0 ? '+' : ''}${c.val}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('contribTotal').textContent = contrib.total;
+
+  // Predictive risk
+  const pred = computePrediction(supplier);
+  document.getElementById('predictNum').textContent = pred.predicted;
+  document.getElementById('predictMeta').textContent = 'Tahmini kategori: ' + pred.category + ' - ' + pred.probability + '% güven';
+  document.getElementById('predictReason').textContent = pred.reason;
+  const arrowBox = document.getElementById('predictArrowBox');
+  arrowBox.style.background = pred.direction === 'up' ? 'var(--low)' : pred.direction === 'down' ? 'var(--high)' : 'var(--text-3)';
+  arrowBox.innerHTML = pred.direction === 'down'
+    ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 5V19M5 12L12 19L19 12" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    : pred.direction === 'up'
+    ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 19V5M5 12L12 5L19 12" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M5 12H19" stroke-linecap="round"/></svg>';
+
+  // Timeline
+  document.getElementById('detailTimeline').innerHTML = YEARS.map(y => {
+    const h = supplier.history[y];
+    return `<div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid var(--border);">
+      <span><b style="color:var(--text-1);">${y}</b> - Skor ${h.mcdm}</span>
+      ${badgeHtml(h.riskCat)}
+    </div>`;
+  }).join('');
+
+  // AI recommendation
+  document.getElementById('aiRecommendationText').textContent = RECOMMENDATIONS[d.riskCat](supplier);
+  const tags = [];
+  tags.push(d.delivery >= 75 ? 'Strong Delivery' : d.delivery < 55 ? 'Delivery Below Target' : 'Stable Delivery');
+  tags.push(d.sustainability < 60 ? 'Sustainability Below Threshold' : 'Sustainability On Track');
+  tags.push(d.incidents >= 5 ? 'Elevated Incident Rate' : 'Low Incident Rate');
+  tags.push(d.regulatory < 60 ? 'Regulatory Review Needed' : 'Compliant');
+  tags.push(country.category + ' Ülke Riski');
+  document.getElementById('aiTags').innerHTML = tags.map(t => `<span class="ai-tag">${t}</span>`).join('');
+
+  // Recommended actions
+  document.getElementById('detailActions').innerHTML = recommendActionsForSupplier(supplier).map(a => `
+    <div class="action-card">
+      <div class="action-priority" style="background:${a.color};"></div>
+      <div style="flex:1;">${a.label}</div>
+      <span class="action-tag" style="background:${a.color}22; color:${a.color};">${a.tag}</span>
+    </div>`).join('');
+
+  // Radar chart
+  if (radarChart) radarChart.destroy();
+  radarChart = new Chart(document.getElementById('chartRadar'), {
+    type: 'radar',
+    data: {
+      labels: ['Finansal','Teslimat','Kalite','Mevzuat','Sürdürülebilirlik'],
+      datasets: [{
+        data: [d.financial, d.delivery, d.quality, d.regulatory, d.sustainability],
+        backgroundColor:'rgba(37,99,235,0.15)', borderColor:'#2563EB', borderWidth:2,
+        pointBackgroundColor:'#2563EB', pointRadius:4
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false }, tooltip:{ backgroundColor:'#0F172A', padding:10, cornerRadius:8 } },
+      scales:{ r:{ min:0, max:100, ticks:{ display:false, stepSize:25 }, grid:{ color:'#E4E9F1' }, angleLines:{ color:'#E4E9F1' }, pointLabels:{ color:'#334155', font:{ size:11.5, weight:600 } } } }
+    }
+  });
+
+  // History chart
+  const histLabels = YEARS.map(String);
+  const histData = YEARS.map(y => supplier.history[y].mcdm);
+  if (historyChart) historyChart.destroy();
+  historyChart = new Chart(document.getElementById('chartHistory'), {
+    type:'line',
+    data:{
+      labels: histLabels,
+      datasets:[{
+        data: histData, borderColor:'#2563EB', borderWidth:3, tension:0.35,
+        pointBackgroundColor:'#fff', pointBorderColor:'#2563EB', pointBorderWidth:2, pointRadius:5,
+        fill:true, backgroundColor:'rgba(37,99,235,0.08)'
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false }, tooltip:{ backgroundColor:'#0F172A', padding:10, cornerRadius:8 } },
+      scales:{
+        y:{ min:0, max:100, grid:{ color:'#EEF1F6' }, ticks:{ color:'#94A0B2', font:{ size:11 } } },
+        x:{ grid:{ display:false }, ticks:{ color:'#334155', font:{ size:12, weight:600 } } }
+      }
+    }
+  });
+
+  navigate('detail');
+}
+
+/* ============================================================
+   UPLOAD PAGE
+   ============================================================ */
+function simulateUpload(){
+  const dz = document.getElementById('dropzone');
+  dz.classList.add('dragging');
+  setTimeout(() => dz.classList.remove('dragging'), 350);
+}
+
+function renderPreviewTable(){
+  const rows = SUPPLIERS.slice(0, 8).map(s => ({ id: s.id, country: s.country, ...s.history[2026] }));
+  document.getElementById('previewTableBody').innerHTML = rows.map(r => `
+    <tr>
+      <td class="id-cell">${r.id}</td>
+      <td>${COUNTRIES[r.country].flag} ${r.country}</td>
+      <td class="mono">2026</td>
+      <td class="mono">${r.financial}</td>
+      <td class="mono">${r.delivery}</td>
+      <td class="mono">${r.quality}</td>
+      <td class="mono">${r.regulatory}</td>
+      <td class="mono">${r.sustainability}</td>
+      <td class="mono">${r.incidents}</td>
+      <td class="mono" style="font-weight:700;">${r.mcdm}</td>
+      <td>${badgeHtml(r.riskCat)}</td>
+    </tr>`).join('');
+}
+
+/* ============================================================
+   COUNTRY RISK DASHBOARD RENDER
+   ============================================================ */
+let countryConcChart, countryComponentsChart;
+function renderCountryRiskDashboard(){
+  const all = Object.values(COUNTRIES);
+  const sorted = [...all].sort((a,b) => b.overall - a.overall);
+  const highest = sorted[0];
+  const lowest = sorted[sorted.length - 1];
+  const avgRisk = Math.round(all.reduce((s,c) => s + c.overall, 0) / all.length);
+
+  document.getElementById('crCountryTotal').textContent = all.length;
+  document.getElementById('crKpiGrid').innerHTML = [
+    { label:'Takip Edilen Ülkeler', value: all.length, icon:'', color:'var(--primary)', bg:'var(--primary-light)' },
+    { label:'Ortalama Ülke Riski', value: avgRisk + '/100', icon:'', color:'var(--text-1)', bg:'var(--bg)' },
+    { label:'En Riskli Ülke', value: highest.flag + ' ' + highest.name, icon:'', color:'var(--high)', bg:'var(--high-bg)' },
+    { label:'En Düşük Riskli Ülke', value: lowest.flag + ' ' + lowest.name, icon:'', color:'var(--low)', bg:'var(--low-bg)' }
+  ].map(k => `
+    <div class="card kpi-card">
+      <div class="kpi-top"><span class="kpi-label">${k.label}</span></div>
+      <div class="kpi-value" style="font-size:20px; color:${k.color};">${k.value}</div>
+    </div>`).join('');
+
+  renderWorldMap();
+
+  // Ranking list
+  document.getElementById('countryRankList').innerHTML = sorted.map(c => {
+    const count = suppliersInCountry(c.name).length;
+    return `
+    <div class="country-row" onclick="openCountryProfile('${c.name}')">
+      <div class="flag-chip">${c.flag}</div>
+      <div style="flex:1;">
+        <div class="country-name">${c.name}</div>
+        <div class="country-meta">${count} tedarikçi - ${c.region}</div>
+      </div>
+      <div class="risk-meter"><span style="width:${c.overall}%; background:${riskColor(c.category)};"></span></div>
+      ${riskBadgeHtml(c.category)}
+    </div>`;
+  }).join('');
+
+  // Concentration chart
+  const byCount = [...all].sort((a,b) => suppliersInCountry(b.name).length - suppliersInCountry(a.name).length).slice(0,10);
+  if (countryConcChart) countryConcChart.destroy();
+  countryConcChart = new Chart(document.getElementById('chartCountryConc'), {
+    type:'bar',
+    data:{
+      labels: byCount.map(c => c.flag + ' ' + c.name),
+      datasets:[
+        { label:'Tedarikçiler', data: byCount.map(c => suppliersInCountry(c.name).length), backgroundColor:'#2563EB', borderRadius:5, yAxisID:'y' },
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ backgroundColor:'#0F172A', padding:10, cornerRadius:8 } },
+      scales:{
+        y:{ beginAtZero:true, grid:{ color:'#EEF1F6' }, ticks:{ color:'#94A0B2', font:{ size:11 }, stepSize:1 } },
+        x:{ grid:{ display:false }, ticks:{ color:'#334155', font:{ size:10.5, weight:600 } } }
+      }
+    }
+  });
+
+  // Component breakdown for top 5 riskiest
+  const top5 = sorted.slice(0,5);
+  const compKeys = ['political','economic','logistics','natural','trade','currency'];
+  const compLabels = ['Political','Economic','Logistics','Natural Disaster','Trade Restriction','Currency'];
+  if (countryComponentsChart) countryComponentsChart.destroy();
+  countryComponentsChart = new Chart(document.getElementById('chartCountryComponents'), {
+    type:'bar',
+    data:{
+      labels: top5.map(c => c.flag + ' ' + c.name),
+      datasets: compKeys.map((k, idx) => ({
+        label: compLabels[idx],
+        data: top5.map(c => c[k]),
+        backgroundColor: ['#2563EB','#7C3AED','#0EA5E9','#D97706','#DC2626','#16A34A'][idx],
+        borderRadius:4
+      }))
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:8, usePointStyle:true, pointStyle:'circle', font:{ size:11, weight:600 } } }, tooltip:{ backgroundColor:'#0F172A', padding:10, cornerRadius:8 } },
+      scales:{
+        x:{ stacked:false, grid:{ display:false }, ticks:{ color:'#334155', font:{ size:11, weight:600 } } },
+        y:{ beginAtZero:true, max:100, grid:{ color:'#EEF1F6' }, ticks:{ color:'#94A0B2', font:{ size:11 } } }
+      }
+    }
+  });
+}
+
+/* ============================================================
+   WORLD RISK MAP (stylised abstract SVG, not a traced map)
+   ============================================================ */
+const WORLD_MAP_VIEW_DEFAULT = { scale: 1, x: 0, y: 0 };
+let worldMapView = { ...WORLD_MAP_VIEW_DEFAULT };
+let worldMapPanState = null;
+
+function clampWorldMapView(){
+  worldMapView.scale = Math.max(1, Math.min(4, worldMapView.scale));
+  const maxPanX = (worldMapView.scale - 1) * 420;
+  const maxPanY = (worldMapView.scale - 1) * 190;
+  worldMapView.x = Math.max(-maxPanX, Math.min(maxPanX, worldMapView.x));
+  worldMapView.y = Math.max(-maxPanY, Math.min(maxPanY, worldMapView.y));
+}
+
+function applyWorldMapTransform(){
+  clampWorldMapView();
+  const layer = document.getElementById('worldMapViewport');
+  if (layer) layer.setAttribute('transform', `translate(${worldMapView.x} ${worldMapView.y}) scale(${worldMapView.scale})`);
+  const bubbleScale = 1 / Math.sqrt(worldMapView.scale);
+  document.querySelectorAll('.geo-bubble').forEach(node => {
+    const baseR = Number(node.dataset.baseR || 14);
+    const halo = node.querySelector('.geo-halo');
+    const core = node.querySelector('.geo-core');
+    const label = node.querySelector('.geo-code');
+    if (halo) halo.setAttribute('r', String((baseR + 4) * bubbleScale));
+    if (core) core.setAttribute('r', String(baseR * bubbleScale));
+    if (label) {
+      label.style.fontSize = `${9.5 * bubbleScale}px`;
+      label.setAttribute('y', String(Number(label.dataset.baseY || 0) + 3.5 * bubbleScale));
+    }
+  });
+}
+
+function zoomWorldMap(factor, anchor){
+  const previousScale = worldMapView.scale;
+  const nextScale = Math.max(1, Math.min(4, previousScale * factor));
+  if (nextScale === previousScale) return;
+  const point = anchor || { x: 500, y: 230 };
+  worldMapView.x = point.x - (point.x - worldMapView.x) * (nextScale / previousScale);
+  worldMapView.y = point.y - (point.y - worldMapView.y) * (nextScale / previousScale);
+  worldMapView.scale = nextScale;
+  applyWorldMapTransform();
+}
+
+function resetWorldMapView(){
+  worldMapView = { ...WORLD_MAP_VIEW_DEFAULT };
+  applyWorldMapTransform();
+}
+
+function svgPointFromEvent(svg, event){
+  const point = svg.createSVGPoint();
+  point.x = event.clientX;
+  point.y = event.clientY;
+  return point.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+function renderWorldMap(){
+  const host = document.getElementById('worldMapHost');
+  const W = 1000, H = 460;
+  function project(lat, lon){
+    return { x: (lon + 180) / 360 * W, y: (90 - lat) / 180 * H };
+  }
+  const regions = [
+    { label:'Americas', x:80, y:58, w:265, h:344 },
+    { label:'EMEA', x:372, y:58, w:230, h:344 },
+    { label:'APAC', x:632, y:58, w:288, h:344 }
+  ];
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="440" xmlns="http://www.w3.org/2000/svg">`;
+  svg += '<rect x="0" y="0" width="1000" height="460" fill="#0B1B32"></rect>';
+  svg += '<g id="worldMapViewport">';
+  regions.forEach(region => {
+    svg += `<rect class="geo-region-band" x="${region.x}" y="${region.y}" width="${region.w}" height="${region.h}" rx="18"></rect>`;
+    svg += `<text class="geo-region-label" x="${region.x + 16}" y="${region.y + 26}">${region.label}</text>`;
+  });
+  for (let gx = 100; gx <= 900; gx += 100) svg += `<line x1="${gx}" y1="58" x2="${gx}" y2="402" stroke="#1E3358" stroke-width="1"/>`;
+  for (let gy = 100; gy <= 380; gy += 70) svg += `<line x1="80" y1="${gy}" x2="920" y2="${gy}" stroke="#1E3358" stroke-width="1"/>`;
+  svg += '<line x1="500" y1="58" x2="500" y2="402" stroke="#2A4571" stroke-width="1.5" stroke-dasharray="4 6"></line>';
+  svg += '<text class="geo-region-label" x="510" y="392">Prime meridian</text>';
+
+  const countries = Object.values(COUNTRIES).filter(c => Number.isFinite(c.lat) && Number.isFinite(c.lon));
+  const maxCount = Math.max(...countries.map(c => c.supplierCount || suppliersInCountry(c.name).length), 1);
+  countries.forEach(c => {
+    const p = project(c.lat, c.lon);
+    const count = c.supplierCount || suppliersInCountry(c.name).length;
+    const r = 12 + (count / maxCount) * 8;
+    const color = riskColor(c.category);
+    svg += `<g class="geo-bubble" data-country="${escapeHtml(c.name)}" data-base-r="${r}">
+      <circle class="geo-halo" cx="${p.x}" cy="${p.y}" r="${r + 4}" fill="${color}" fill-opacity="0.16"></circle>
+      <circle class="geo-core" cx="${p.x}" cy="${p.y}" r="${r}" fill="${color}" fill-opacity="0.92" stroke="#071426" stroke-width="2"></circle>
+      <text class="geo-code" x="${p.x}" y="${p.y + 3.5}" data-base-y="${p.y}" text-anchor="middle">${escapeHtml(c.code || '--')}</text>
+    </g>`;
+  });
+  svg += '</g>';
+  svg += '</svg>';
+  host.innerHTML = svg;
+  const svgEl = host.querySelector('svg');
+  svgEl.addEventListener('wheel', event => {
+    event.preventDefault();
+    zoomWorldMap(event.deltaY < 0 ? 1.15 : 0.87, svgPointFromEvent(svgEl, event));
+  }, { passive:false });
+  svgEl.addEventListener('pointerdown', event => {
+    if (event.target.closest('.geo-bubble')) return;
+    svgEl.setPointerCapture(event.pointerId);
+    svgEl.classList.add('is-panning');
+    const point = svgPointFromEvent(svgEl, event);
+    worldMapPanState = { pointerId:event.pointerId, startX:point.x, startY:point.y, viewX:worldMapView.x, viewY:worldMapView.y };
+  });
+  svgEl.addEventListener('pointermove', event => {
+    if (!worldMapPanState || worldMapPanState.pointerId !== event.pointerId) return;
+    const point = svgPointFromEvent(svgEl, event);
+    worldMapView.x = worldMapPanState.viewX + (point.x - worldMapPanState.startX);
+    worldMapView.y = worldMapPanState.viewY + (point.y - worldMapPanState.startY);
+    applyWorldMapTransform();
+  });
+  svgEl.addEventListener('pointerup', event => {
+    if (worldMapPanState?.pointerId === event.pointerId) {
+      worldMapPanState = null;
+      svgEl.classList.remove('is-panning');
+    }
+  });
+  svgEl.addEventListener('pointercancel', () => {
+    worldMapPanState = null;
+    svgEl.classList.remove('is-panning');
+  });
+  host.querySelectorAll('.geo-bubble').forEach(node => {
+    node.addEventListener('mousemove', event => showMapTip(event, node.dataset.country));
+    node.addEventListener('mouseleave', hideMapTip);
+    node.addEventListener('click', () => openCountryProfile(node.dataset.country));
+  });
+  applyWorldMapTransform();
+}
+
+function showMapTip(evt, name){
+  const c = COUNTRIES[name];
+  if (!c) return;
+  const count = c.supplierCount || suppliersInCountry(name).length;
+  const tip = document.getElementById('mapTip');
+  tip.innerHTML = `<b>${escapeHtml(c.code || '')} - ${escapeHtml(name)}</b>
+    <div class="mt-row"><span>Genel Risk</span><span>${c.overall}/100</span></div>
+    <div class="mt-row"><span>Kategori</span><span>${c.category}</span></div>
+    <div class="mt-row"><span>Tedarikçiler</span><span>${count}</span></div>
+    <div class="mt-row"><span>Eğilim</span><span>${c.trend}</span></div>`;
+  const wrap = evt.target.closest('.map-wrap').getBoundingClientRect();
+  tip.style.left = (evt.clientX - wrap.left + 14) + 'px';
+  tip.style.top = (evt.clientY - wrap.top + 10) + 'px';
+  tip.style.display = 'block';
+}
+function hideMapTip(){ document.getElementById('mapTip').style.display = 'none'; }
+
+/* ============================================================
+   COUNTRY PROFILE RENDER
+   ============================================================ */
+let countryTrendChart;
+function openCountryProfile(name){
+  currentCountry = name;
+  const c = COUNTRIES[name];
+  const suppliers = suppliersInCountry(name);
+  const avgScore = suppliers.length ? Math.round(suppliers.reduce((s,sp) => s + sp.history[2026].mcdm, 0) / suppliers.length) : 0;
+
+  document.getElementById('cpCrumb').textContent = name;
+  document.getElementById('cpFlag').textContent = c.flag;
+  document.getElementById('cpName').textContent = name;
+  const cpBadgeEl = document.getElementById('cpBadge');
+  cpBadgeEl.className = 'risk-badge risk-' + c.category;
+  cpBadgeEl.textContent = c.category;
+  document.getElementById('cpSub').textContent = c.region + ' - Risk Seviyesi ' + c.level + '/5';
+  document.getElementById('cpScore').textContent = c.overall;
+  document.getElementById('cpSupplierCount').textContent = suppliers.length;
+  document.getElementById('cpAvgScore').textContent = avgScore;
+  document.getElementById('cpLevel').textContent = c.level + ' / 5';
+  document.getElementById('cpTrend').innerHTML = trendChip(c.trend);
+
+  const compKeys = [['political','Political Risk'],['economic','Economic Risk'],['logistics','Logistics Risk'],['natural','Natural Disaster Risk'],['trade','Trade Restriction Risk'],['currency','Currency Risk']];
+  document.getElementById('cpComponents').innerHTML = compKeys.map(([k,label]) => `
+    <div class="risk-comp-item">
+      <div class="rc-label"><span>${label}</span><span>${c[k]}</span></div>
+      <div class="rc-bar"><span style="width:${c[k]}%; background:${riskColor(categorizeCountryRisk(c[k]))};"></span></div>
+    </div>`).join('');
+
+  // AI summary
+  const riskiestSupplier = suppliers.length ? [...suppliers].sort((a,b) => a.history[2026].mcdm - b.history[2026].mcdm)[0] : null;
+  document.getElementById('cpAiSummary').textContent =
+    `${name} currently carries ${c.category.toLowerCase()} country risk (${c.overall}/100), driven primarily by ${
+      compKeys.map(([k,l]) => ({k:l,v:c[k]})).sort((a,b)=>b.v-a.v)[0].k.toLowerCase()
+    } exposure. The trend over the last 12 months has been ${c.trend.toLowerCase()}. ${suppliers.length} supplier${suppliers.length===1?' is':'s are'} currently sourced from this country, averaging a blended score of ${avgScore}.`;
+  document.getElementById('cpAiRecommendation').textContent = c.category === 'Low'
+    ? 'Recommendation: Continue sourcing in ' + name + ' with standard annual monitoring.'
+    : c.category === 'Medium'
+    ? 'Recommendation: Maintain sourcing but monitor risk trend quarterly; consider partial diversification for critical components.'
+    : 'Recommendation: Diversification is recommended. Reliance on ' + name + ' represents concentrated exposure to ' +
+      (riskiestSupplier ? riskiestSupplier.id + ' and other suppliers' : 'multiple suppliers') + '; qualify at least one backup source in a lower-risk country.';
+
+  document.getElementById('cpSupplierTableBody').innerHTML = suppliers.map(s => {
+    const d = s.history[2026];
+    return `<tr>
+      <td class="id-cell">${s.id}</td>
+      <td class="mono" style="font-weight:700;">${d.mcdm}</td>
+      <td>${badgeHtml(d.riskCat)}</td>
+      <td class="mono">${d.incidents}</td>
+      <td><button class="view-btn" onclick="openDetail('${s.id}')">Görüntüle</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" style="color:var(--text-3);">Bu ülkeden tedarikçi bulunmuyor.</td></tr>';
+
+  // Simulated 4-year trend chart (backwards from current overall using trend direction)
+  const trendFactor = c.trend === 'Worsening' ? -4 : c.trend === 'Improving' ? 4 : 0.5;
+  const trendData = YEARS.map((y, idx) => Math.max(5, Math.min(95, Math.round(c.overall - trendFactor * (YEARS.length - 1 - idx)))));
+  if (countryTrendChart) countryTrendChart.destroy();
+  countryTrendChart = new Chart(document.getElementById('chartCountryTrend'), {
+    type:'line',
+    data:{ labels: YEARS.map(String), datasets:[{ data: trendData, borderColor: riskColor(c.category), borderWidth:3, tension:0.35, pointRadius:5, pointBackgroundColor:'#fff', pointBorderColor: riskColor(c.category), pointBorderWidth:2, fill:true, backgroundColor: riskColor(c.category) + '22' }] },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false }, tooltip:{ backgroundColor:'#0F172A', padding:10, cornerRadius:8 } },
+      scales:{ y:{ min:0, max:100, grid:{ color:'#EEF1F6' }, ticks:{ color:'#94A0B2', font:{ size:11 } } }, x:{ grid:{ display:false }, ticks:{ color:'#334155', font:{ size:12, weight:600 } } } }
+    }
+  });
+
+  navigate('countryprofile');
+}
+
+/* ============================================================
+   SUPPLIER COMPARISON
+   ============================================================ */
+let compareRadarChart, compareHistoryChart;
+let compareSupplierOptions = [];
+const compareSupplierDetails = new Map();
+
+async function getCompareSupplierDetail(id){
+  const key = `${id}:${selectedYear()}`;
+  if (!compareSupplierDetails.has(key)) {
+    compareSupplierDetails.set(key, await SupplierIQApi.getSupplierDetail(id, selectedYear()));
+  }
+  return compareSupplierDetails.get(key);
+}
+
+async function renderCompare(){
+  const select = document.getElementById('compareAdd');
+  const picker = document.getElementById('comparePicker');
+  try {
+    const data = await SupplierIQApi.getSuppliers({ year:selectedYear(), limit:100, offset:0, sort_by:'supplier_code', sort_direction:'asc' });
+    compareSupplierOptions = data.items;
+    select.innerHTML = '<option value="">+ Karşılaştırmaya tedarikçi ekle</option>' +
+      compareSupplierOptions
+        .filter(s => !compareIds.includes(s.supplier_code))
+        .map(s => `<option value="${escapeHtml(s.supplier_code)}">${escapeHtml(s.supplier_code)} - ${escapeHtml(s.name)}</option>`)
+        .join('');
+  } catch (error) {
+    select.innerHTML = '<option value="">Tedarikçiler yüklenemedi</option>';
+    picker.innerHTML = `<span style="color:var(--high); font-size:12.5px;">${escapeHtml(error.message)}</span>`;
+    return;
+  }
+
+  picker.innerHTML = compareIds.map(id => `
+    <div class="compare-chip">${escapeHtml(id)} <button onclick="removeFromCompare('${escapeHtml(id)}')">x</button></div>`).join('') ||
+    '<span style="color:var(--text-3); font-size:12.5px;">Henüz tedarikçi seçilmedi. Yukarıdan en fazla 4 tedarikçi ekleyin.</span>';
+
+  const compareSuppliers = (await Promise.all(compareIds.map(id => getCompareSupplierDetail(id)))).filter(Boolean);
+  const colors = ['#2563EB','#DC2626','#16A34A','#D97706'];
+
+  if (compareRadarChart) compareRadarChart.destroy();
+  compareRadarChart = new Chart(document.getElementById('chartCompareRadar'), {
+    type:'radar',
+    data:{
+      labels:['Finansal','Teslimat','Kalite','Mevzuat','Sürdürülebilirlik'],
+      datasets: compareSuppliers.map((s, idx) => {
+        const d = s.selected_year;
+        return { label: s.supplier_code, data:[d.financial_score,d.delivery_score,d.quality_score,d.regulatory_score,d.sustainability_score], borderColor: colors[idx], backgroundColor: colors[idx]+'22', borderWidth:2, pointRadius:3 };
+      })
+    },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, tooltip:{ backgroundColor:'#0F172A', padding:10, cornerRadius:8 } }, scales:{ r:{ min:0, max:100, ticks:{ display:false }, grid:{ color:'#E4E9F1' }, pointLabels:{ color:'#334155', font:{ size:11, weight:600 } } } } }
+  });
+
+  if (compareHistoryChart) compareHistoryChart.destroy();
+  compareHistoryChart = new Chart(document.getElementById('chartCompareHistory'), {
+    type:'line',
+    data:{
+      labels: YEARS.map(String),
+      datasets: compareSuppliers.map((s, idx) => {
+        const byYear = new Map(s.history.map(row => [row.year, row.mcdm_score]));
+        return { label:s.supplier_code, data:YEARS.map(y => byYear.get(y) ?? null), borderColor:colors[idx], borderWidth:3, tension:0.3, pointRadius:4, fill:false };
+      })
+    },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, tooltip:{ backgroundColor:'#0F172A', padding:10, cornerRadius:8 } }, scales:{ y:{ min:0, max:100, grid:{ color:'#EEF1F6' } }, x:{ grid:{ display:false } } } }
+  });
+
+  const metrics = [
+    ['Ülke', s => s.country.name],
+    ['Sektör', s => s.industry || '-'],
+    ['MCDM Skoru', s => s.selected_year.mcdm_score],
+    ['Risk Kategorisi', s => badgeHtml(s.selected_year.risk_category)],
+    ['Olay Sayısı', s => s.selected_year.incidents_count],
+    ['ERP İşlemleri', s => s.selected_year.erp_transactions],
+    ['Formül', s => s.selected_year.formula_version]
+  ];
+  document.getElementById('compareTableHead').innerHTML = '<th>Metrik</th>' + compareSuppliers.map(s => '<th>' + escapeHtml(s.supplier_code) + '</th>').join('');
+  document.getElementById('compareTableBody').innerHTML = compareSuppliers.length ? metrics.map(([label, fn]) => `
+    <tr><td style="font-weight:600;">${label}</td>${compareSuppliers.map(s => `<td>${fn(s)}</td>`).join('')}</tr>`).join('') :
+    '<tr><td colspan="1" style="color:var(--text-3);">Yan yana karşılaştırma için yukarıdan tedarikçi ekleyin.</td></tr>';
+}
+function addToCompare(id){
+  if (!id || compareIds.includes(id) || compareIds.length >= 4) return;
+  compareIds.push(id);
+  renderCompare();
+}
+function removeFromCompare(id){
+  compareIds = compareIds.filter(x => x !== id);
+  renderCompare();
+}
+
+/* ============================================================
+   AI ACTION CENTER RENDER
+   ============================================================ */
+function renderActions(){
+  const critical = ACTIONS.filter(a => a.priority === 3).length;
+  const medium = ACTIONS.filter(a => a.priority === 2).length;
+  const routine = ACTIONS.filter(a => a.priority === 1).length;
+  document.getElementById('actionsKpiGrid').innerHTML = [
+    { label:'Kritik Öncelik', value: critical, color:'var(--high)' },
+    { label:'Yüksek Öncelik', value: medium, color:'var(--medium)' },
+    { label:'Rutin / İzleme', value: routine, color:'var(--text-2)' },
+    { label:'Toplam Öneri', value: ACTIONS.length, color:'var(--primary)' }
+  ].map(k => `<div class="card kpi-card"><div class="kpi-top"><span class="kpi-label">${k.label}</span></div><div class="kpi-value" style="color:${k.color};">${k.value}</div></div>`).join('');
+
+  document.getElementById('actionsList').innerHTML = ACTIONS.map(a => `
+    <div class="action-card">
+      <div class="action-priority" style="background:${a.color};"></div>
+      <div style="flex:1;">
+        <div style="font-weight:600; font-size:13.5px;">${a.label}</div>
+        <div class="country-meta">${a.supplierId} - ${COUNTRIES[a.country].flag} ${a.country}</div>
+      </div>
+      <span class="action-tag" style="background:${a.color}22; color:${a.color};">${a.tag}</span>
+      <button class="btn btn-sm" onclick="openDetail('${a.supplierId}')">Aç</button>
+    </div>`).join('');
+
+  document.getElementById('navActionCount').textContent = critical;
+}
+
+/* ============================================================
+   ALERT CENTER RENDER
+   ============================================================ */
+function renderAlerts(){
+  const critical = ALERTS.filter(a => a.sev === 'critical').length;
+  const warning = ALERTS.filter(a => a.sev === 'warning').length;
+  const info = ALERTS.filter(a => a.sev === 'info').length;
+
+  document.getElementById('alertsKpiGrid').innerHTML = [
+    { label:'Kritik Uyarılar', value: critical, color:'var(--high)' },
+    { label:'Uyarıs', value: warning, color:'var(--medium)' },
+    { label:'Bilgi', value: info, color:'var(--primary)' },
+    { label:'Toplam Aktif', value: ALERTS.length, color:'var(--text-1)' }
+  ].map(k => `<div class="card kpi-card"><div class="kpi-top"><span class="kpi-label">${k.label}</span></div><div class="kpi-value" style="color:${k.color};">${k.value}</div></div>`).join('');
+
+  const filter = document.getElementById('alertSeverityFilter').value;
+  const filtered = filter === 'all' ? ALERTS : ALERTS.filter(a => a.sev === filter);
+
+  const iconFor = (sev) => sev === 'critical'
+    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--high)" stroke-width="2"><path d="M12 2L1 21H23L12 2Z" stroke-linejoin="round"/><path d="M12 9V13"/><circle cx="12" cy="16.5" r="0.9" fill="var(--high)"/></svg>'
+    : sev === 'warning'
+    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--medium)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8V12L15 14"/></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16V12M12 8H12.01"/></svg>';
+  const bgFor = (sev) => sev === 'critical' ? 'var(--high-bg)' : sev === 'warning' ? 'var(--medium-bg)' : 'var(--primary-light)';
+
+  document.getElementById('alertsListFull').innerHTML = filtered.map(a => `
+    <div class="alert-item sev-${a.sev}">
+      <div class="alert-icon" style="background:${bgFor(a.sev)};">${iconFor(a.sev)}</div>
+      <div style="flex:1;">
+        <div class="alert-title">${a.title}</div>
+        <div class="alert-desc">${a.desc}</div>
+        <div class="alert-meta"><span>Reference: ${a.ref}</span><span>Type: ${a.kind}</span></div>
+      </div>
+      <div class="alert-actions">
+        ${a.kind === 'supplier' ? `<button class="btn btn-sm" onclick="openDetail('${a.ref}')">Tedarikçiyi Görüntüle</button>` : ''}
+        ${a.kind === 'country' ? `<button class="btn btn-sm" onclick="openCountryProfile('${a.ref}')">Ülkeyi Görüntüle</button>` : ''}
+      </div>
+    </div>`).join('') || '<div style="color:var(--text-3); padding:16px;">Bu filtreyle eşleşen uyarı yok.</div>';
+
+  document.getElementById('navAlertCount').textContent = critical + warning;
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function initApp(){
+  renderDashboard();
+  renderSupplierTable();
+  renderPreviewTable();
+  renderDatasetHistory();
+  navigate('dashboard');
+}
+
+/* ============================================================
+   PHASE 1 API INTEGRATION - backend is source of truth
+   ============================================================ */
+let currentDatasetId = null;
+let currentDatasetHasErrors = true;
+
+function selectedYear(){
+  const el = document.getElementById('yearFilter');
+  return el && el.value ? parseInt(el.value, 10) : 2026;
+}
+
+function setValidationMessage(kind, title, message){
+  const cls = kind === 'error' ? 'v-warn' : kind === 'warn' ? 'v-warn' : 'v-ok';
+  const icon = kind === 'ok'
+    ? '<path d="M20 6L9 17L4 12" stroke-linecap="round" stroke-linejoin="round"/>'
+    : '<path d="M12 2L1 21H23L12 2Z" stroke-linejoin="round"/><path d="M12 9V13"/><circle cx="12" cy="16.5" r="0.8" fill="currentColor"/>';
+  document.getElementById('validationList').innerHTML = `
+    <div class="v-row ${cls}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0; margin-top:1px;">${icon}</svg>
+      <div><b>${title}</b><span class="v-sub">${message}</span></div>
+    </div>`;
+}
+
+function datasetImportExplanation(report, hasErrors){
+  if (hasErrors) {
+    const errorIssues = report.issues.filter(issue => issue.severity === 'ERROR').slice(0, 5);
+    const details = errorIssues.map(issue => {
+      const row = issue.row_number ? `Satır ${issue.row_number}` : 'Dosya';
+      const column = issue.column_name ? `, ${issue.column_name}` : '';
+      return `${row}${column}: ${datasetIssueMessage(issue)}`;
+    }).join(' | ');
+    return {
+      kind: 'error',
+      title: 'Tedarikçiler eklenmedi',
+      message: details || 'Veri setinde engelleyici validasyon hataları var. Hataları düzeltip dosyayı yeniden yükleyin.'
+    };
+  }
+  if (report.status === 'COMPLETED') {
+    return {
+      kind: 'ok',
+      title: 'Bu veri seti zaten analiz edildi',
+      message: 'Tedarikçi ve skor kayıtları daha önce veritabanına işlendi. Aynı veri seti tekrar analiz edilemez.'
+    };
+  }
+  if (report.status === 'VALIDATED') {
+    return {
+      kind: 'ok',
+      title: 'Analize hazır',
+      message: 'Engelleyici hata yok. Tedarikçileri veritabanına eklemek veya güncellemek için Analiz Et düğmesine basın.'
+    };
+  }
+  return {
+    kind: 'warn',
+    title: 'Tedarikçiler henüz eklenmedi',
+    message: `Veri seti durumu ${report.status}. Geçerli ve analiz edilebilir bir dosya yükleyin.`
+  };
+}
+
+function datasetIssueMessage(issue){
+  const column = issue.column_name || 'Alan';
+  const messages = {
+    VALUE_REQUIRED: `${column} zorunludur.`,
+    INVALID_NUMBER: `${column} sayısal olmalıdır.`,
+    INVALID_INTEGER: `${column} tam sayı olmalıdır.`,
+    SCORE_OUT_OF_RANGE: `${column} 0 ile 100 arasında olmalıdır.`,
+    NEGATIVE_VALUE: `${column} sıfır veya daha büyük olmalıdır.`,
+    YEAR_OUT_OF_RANGE: 'Yıl 2000 ile 2100 arasında olmalıdır.',
+    MISSING_COLUMN: `Zorunlu sütun eksik: ${column}.`,
+    VALUE_IMPUTED: 'Eksik sürdürülebilirlik skoru veri seti medyanı ile tamamlandı.',
+    DUPLICATE_SUPPLIER_YEAR: 'Aynı Supplier_ID + Year dosyada tekrar ediyor; son satır kullanılacak.',
+    OPTIONAL_VALUE_MISSING: `${column} boş bırakılmış.`
+  };
+  return messages[issue.error_code] || issue.message || 'Validasyon bildirimi.';
+}
+
+function renderValidationReport(report){
+  currentDatasetId = report.dataset_id;
+  currentDatasetHasErrors = report.issues.some(issue => issue.severity === 'ERROR');
+  document.getElementById('datasetReviewGrid').style.display = 'none';
+  const summary = report.summary;
+  const explanation = datasetImportExplanation(report, currentDatasetHasErrors);
+  const rows = [
+    `<div class="v-row ${currentDatasetHasErrors ? 'v-warn' : 'v-ok'}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0; margin-top:1px;"><path d="M20 6L9 17L4 12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><b>${summary.valid_rows} geçerli satır, ${summary.invalid_rows} geçersiz satır</b><span class="v-sub">${summary.warning_count} uyarı kaydedildi. Durum: ${escapeHtml(report.status)}.</span></div>
+    </div>`,
+    `<div class="v-row ${explanation.kind === 'ok' ? 'v-ok' : 'v-warn'}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0; margin-top:1px;"><path d="M12 2L1 21H23L12 2Z" stroke-linejoin="round"/><path d="M12 9V13"/><circle cx="12" cy="16.5" r="0.8" fill="currentColor"/></svg>
+      <div><b>${escapeHtml(explanation.title)}</b><span class="v-sub">${escapeHtml(explanation.message)}</span></div>
+    </div>`
+  ];
+  report.issues.forEach(issue => {
+    rows.push(`<div class="v-row ${issue.severity === 'ERROR' ? 'v-warn' : 'v-warn'}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0; margin-top:1px;"><path d="M12 2L1 21H23L12 2Z" stroke-linejoin="round"/><path d="M12 9V13"/><circle cx="12" cy="16.5" r="0.8" fill="currentColor"/></svg>
+      <div><b>${escapeHtml(issue.severity)}: ${escapeHtml(issue.error_code)}</b><span class="v-sub">Satır ${issue.row_number || 'dosya'}, ${escapeHtml(issue.column_name || 'veri seti')} - ${escapeHtml(datasetIssueMessage(issue))}</span></div>
+    </div>`);
+  });
+  document.getElementById('validationList').innerHTML = rows.join('');
+  document.getElementById('previewFilename').textContent = report.filename;
+  document.getElementById('analyzeDatasetButton').disabled = currentDatasetHasErrors || report.status !== 'VALIDATED';
+  document.getElementById('previewTableBody').innerHTML = report.preview.map(row => `
+    <tr>
+      <td class="id-cell">${row.supplier_id}</td>
+      <td>${row.country}</td>
+      <td class="mono">${row.year}</td>
+      <td class="mono">${row.financial_score}</td>
+      <td class="mono">${row.delivery_score}</td>
+      <td class="mono">${row.quality_score}</td>
+      <td class="mono">${row.regulatory_score}</td>
+      <td class="mono">${row.sustainability_score}</td>
+      <td class="mono">${row.incidents_count}</td>
+      <td class="mono">${row.erp_transactions}</td>
+    </tr>`).join('') || '<tr><td colspan="10" style="color:var(--text-3);">Önizlenecek geçerli satır yok.</td></tr>';
+}
+
+function renderDatasetReview(review){
+  const grid = document.getElementById('datasetReviewGrid');
+  if (!grid) return;
+  grid.style.display = 'grid';
+  grid.innerHTML = [
+    { label:'Yeni Tedarikçi', value:review.created_suppliers, color:'var(--primary)' },
+    { label:'Güncellenecek Tedarikçi', value:review.updated_suppliers, color:'var(--text-1)' },
+    { label:'Yeni Skor', value:review.created_scores, color:'var(--low)' },
+    { label:'Güncellenecek Skor', value:review.updated_scores, color:'var(--medium)' }
+  ].map(item => `<div class="card kpi-card"><div class="kpi-top"><span class="kpi-label">${item.label}</span></div><div class="kpi-value" style="color:${item.color}; font-size:22px;">${item.value}</div><div class="kpi-delta delta-flat">Analiz öncesi etki</div></div>`).join('');
+}
+
+async function refreshDatasetReview(datasetId){
+  try {
+    const review = await SupplierIQApi.reviewDataset(datasetId);
+    renderDatasetReview(review);
+  } catch (_) {
+    const grid = document.getElementById('datasetReviewGrid');
+    if (grid) grid.style.display = 'none';
+  }
+}
+
+async function handleDatasetFile(file){
+  if (!file) return;
+  currentDatasetId = null;
+  document.getElementById('analyzeDatasetButton').disabled = true;
+  setValidationMessage('warn', 'Veri seti yükleniyor ve doğrulanıyor', file.name);
+  try {
+    const report = await SupplierIQApi.uploadDataset(file);
+    renderValidationReport(report);
+    if (!currentDatasetHasErrors && report.status === 'VALIDATED') await refreshDatasetReview(report.dataset_id);
+    await renderDatasetHistory();
+  } catch (error) {
+    setValidationMessage('error', 'Yükleme başarısız', error.message);
+  }
+}
+
+function formatDateTime(value){
+  if (!value) return '-';
+  return new Date(value).toLocaleString('tr-TR', { dateStyle:'short', timeStyle:'short' });
+}
+
+function datasetStatusHtml(status){
+  const cls = status === 'COMPLETED' || status === 'VALIDATED' ? 'status-ok' : 'status-warn';
+  return `<span class="status-pill ${cls}">${escapeHtml(status)}</span>`;
+}
+
+async function loadDatasetReport(datasetId){
+  try {
+    const report = await SupplierIQApi.getDatasetValidation(datasetId);
+    renderValidationReport(report);
+    if (!currentDatasetHasErrors && report.status === 'VALIDATED') await refreshDatasetReview(datasetId);
+    navigate('upload');
+  } catch (error) {
+    setValidationMessage('error', 'Veri seti detayı yüklenemedi', error.message);
+    navigate('upload');
+  }
+}
+
+async function renderDatasetHistory(){
+  const body = document.getElementById('datasetHistoryTableBody');
+  const summary = document.getElementById('datasetHistorySummary');
+  if (!body || !summary) return;
+  body.innerHTML = '<tr><td colspan="6" style="color:var(--text-3);">Veri seti geçmişi yükleniyor...</td></tr>';
+  try {
+    const data = await SupplierIQApi.listDatasets({ limit: 10, offset: 0 });
+    summary.textContent = data.total ? 'Son ' + data.items.length + ' / ' + data.total + ' yükleme' : 'Henüz yükleme yok';
+    body.innerHTML = data.items.map(item => `
+      <tr>
+        <td class="id-cell">${escapeHtml(item.filename)}<div class="country-meta">${escapeHtml(item.dataset_id)}</div></td>
+        <td>${datasetStatusHtml(item.status)}</td>
+        <td class="mono">${item.summary.valid_rows}/${item.summary.total_rows}</td>
+        <td class="mono">${item.summary.warning_count}</td>
+        <td>${formatDateTime(item.uploaded_at)}</td>
+        <td>
+          <button class="view-btn" onclick="loadDatasetReport('${item.dataset_id}')">Detay</button>
+          ${['VALIDATED','VALIDATION_FAILED','FAILED','UPLOADED'].includes(item.status) ? `<button class="view-btn" onclick="deleteDatasetFromHistory('${item.dataset_id}')">Sil</button>` : ''}
+        </td>
+      </tr>`).join('') || '<tr><td colspan="6" style="color:var(--text-3);">Henüz veri seti yüklenmedi.</td></tr>';
+  } catch (error) {
+    body.innerHTML = `<tr><td colspan="6" style="color:var(--high);">${escapeHtml(error.message)}</td></tr>`;
+  }
+}
+
+async function deleteDatasetFromHistory(datasetId){
+  const summary = document.getElementById('datasetHistorySummary');
+  try {
+    summary.textContent = 'Veri seti siliniyor...';
+    await SupplierIQApi.deleteDataset(datasetId);
+    if (currentDatasetId === datasetId) {
+      currentDatasetId = null;
+      currentDatasetHasErrors = false;
+    renderPreviewTable();
+    document.getElementById('datasetReviewGrid').style.display = 'none';
+      setValidationMessage('ok', 'CSV veya XLSX yüklemesi bekleniyor', '13 giriş sütunu beklenir. MCDM skoru ve risk kategorisi backend tarafından hesaplanır.');
+      document.getElementById('analyzeDatasetButton').disabled = true;
+      document.getElementById('previewFilename').textContent = 'Henüz dosya yüklenmedi';
+    }
+    await renderDatasetHistory();
+  } catch (error) {
+    summary.textContent = error.message;
+  }
+}
+
+renderPreviewTable = function(){
+  document.getElementById('previewTableBody').innerHTML = '<tr><td colspan="10" style="color:var(--text-3);">Normalize edilmiş satırları önizlemek için CSV veya XLSX dosyası yükleyin.</td></tr>';
+};
+
+simulateUpload = function(){
+  document.getElementById('datasetFileInput').click();
+};
+
+sortBy = function(key){
+  const mapping = {
+    financial:'financial_score',
+    delivery:'delivery_score',
+    quality:'quality_score',
+    regulatory:'regulatory_score',
+    sustainability:'sustainability_score',
+    mcdm:'mcdm_score'
+  };
+  sortState.dir = (sortState.key === key && sortState.dir === 'asc') ? 'desc' : 'asc';
+  sortState.key = key;
+  renderSupplierTable(mapping[key] || key);
+};
+
+renderDashboard = async function(){
+  try {
+    const data = await SupplierIQApi.getDashboardSummary(selectedYear());
+    const kpis = document.querySelectorAll('#page-dashboard .kpi-grid:first-of-type .kpi-value');
+    if (kpis[0]) kpis[0].textContent = data.total_suppliers;
+    if (kpis[1]) kpis[1].textContent = data.high_risk_suppliers;
+    if (kpis[2]) kpis[2].textContent = data.average_mcdm_score;
+    if (kpis[3]) kpis[3].textContent = data.total_incidents;
+    document.getElementById('navSupplierCount').textContent = data.total_suppliers;
+    const grid = document.getElementById('dashboardExecRow');
+    if (grid) {
+      grid.innerHTML = [
+        { label:'Backend Veri Kaynağı', value:'PostgreSQL', sub:'Pano değerleri REST API üzerinden yüklenir', color:'var(--primary)' },
+        { label:'Skorlama Formülü', value:'MCDM_V1', sub:'Yalnızca FastAPI backend tarafından hesaplanır', color:'var(--text-1)' },
+        { label:'Yüksek Risk Payı', value:data.total_suppliers ? Math.round(data.high_risk_suppliers / data.total_suppliers * 100) + '%' : '0%', sub:'Seçili yıl', color:'var(--high)' }
+      ].map(k => `<div class="card kpi-card"><div class="kpi-top"><span class="kpi-label">${k.label}</span></div><div class="kpi-value" style="color:${k.color}; font-size:20px;">${k.value}</div><div class="kpi-delta delta-flat">${k.sub}</div></div>`).join('');
+    }
+    document.getElementById('topRiskTableBody').innerHTML = data.top_risk_suppliers.map(row => `
+      <tr>
+        <td class="id-cell">${row.supplier_code}<div class="country-meta">${row.name}</div></td>
+        <td>${badgeHtml(row.risk_category)}</td>
+        <td class="mono" style="font-weight:600;">${row.mcdm_score}</td>
+        <td class="mono">${row.incidents_count}</td>
+        <td><button class="view-btn" onclick="openDetail('${row.supplier_code}')">Görüntüle</button></td>
+      </tr>`).join('') || '<tr><td colspan="5" style="color:var(--text-3);">Henüz tedarikçi skoru içe aktarılmadı.</td></tr>';
+    const dimLabels = ['Finansal İstikrar','Teslimat Performansı','Kalite Uyumu','Mevzuata Uyum','Sürdürülebilirlik'];
+    const avgs = ['financial','delivery','quality','regulatory','sustainability'].map(k => data.dimension_averages[k] || 0);
+    if (barChart) barChart.destroy();
+    barChart = new Chart(document.getElementById('chartBar'), {
+      type:'bar',
+      data:{ labels:dimLabels, datasets:[{ data:avgs, backgroundColor:'#2563EB', borderRadius:6, barThickness:18 }] },
+      options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ min:0, max:100, grid:{ color:'#EEF1F6' } }, y:{ grid:{ display:false } } } }
+    });
+    const dist = data.risk_distribution;
+    if (donutChart) donutChart.destroy();
+    donutChart = new Chart(document.getElementById('chartDonut'), {
+      type:'doughnut',
+      data:{ labels:['Düşük Risk','Orta Risk','Yüksek Risk'], datasets:[{ data:[dist.Low || 0, dist.Medium || 0, dist.High || 0], backgroundColor:['#16A34A','#D97706','#DC2626'], borderWidth:3, borderColor:'#fff' }] },
+      options:{ responsive:true, maintainAspectRatio:false, cutout:'68%', plugins:{ legend:{ position:'bottom', labels:{ usePointStyle:true, pointStyle:'circle', boxWidth:8, padding:16 } } } }
+    });
+  } catch (error) {
+    document.getElementById('topRiskTableBody').innerHTML = `<tr><td colspan="5" style="color:var(--high);">${error.message}</td></tr>`;
+  }
+};
+
+renderSupplierTable = async function(sortOverride){
+  const sortMap = {
+    financial:'financial_score',
+    delivery:'delivery_score',
+    quality:'quality_score',
+    sustainability:'sustainability_score',
+    mcdm:'mcdm_score'
+  };
+  const sortByValue = sortOverride || sortMap[sortState.key] || sortState.key || 'mcdm_score';
+  try {
+    const data = await SupplierIQApi.getSuppliers({
+      year: selectedYear(),
+      search: document.getElementById('searchInput').value.trim(),
+      risk_category: document.getElementById('riskFilter').value,
+      sort_by: sortByValue,
+      sort_direction: sortState.dir,
+      limit: 100,
+      offset: 0
+    });
+    document.getElementById('resultsCount').textContent = data.items.length + ' / ' + data.total + ' tedarikçi';
+    document.getElementById('supplierTableBody').innerHTML = data.items.map(item => {
+      const s = item.score;
+      return `<tr>
+        <td class="id-cell">${item.supplier_code}<div class="country-meta">${item.country.name}</div></td>
+        <td>${scoreCell(s.financial_score)}</td>
+        <td>${scoreCell(s.delivery_score)}</td>
+        <td>${scoreCell(s.quality_score)}</td>
+        <td>${scoreCell(s.sustainability_score)}</td>
+        <td class="mono" style="font-weight:700; font-size:14px;">${s.mcdm_score}</td>
+        <td>${badgeHtml(s.risk_category)}</td>
+        <td><button class="view-btn" onclick="openDetail('${item.supplier_code}')">${item.workflow.watchlist ? 'İzlemede' : 'Görüntüle'}</button></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="8" style="color:var(--text-3);">Tedarikçi bulunamadı. Önce bir veri seti yükleyip analiz edin.</td></tr>';
+  } catch (error) {
+    document.getElementById('supplierTableBody').innerHTML = `<tr><td colspan="8" style="color:var(--high);">${error.message}</td></tr>`;
+  }
+};
+
+function renderWorkflowPanel(supplierCode, workflow){
+  const canEdit = currentUser && ['admin', 'analyst'].includes(currentUser.role);
+  const statusOptions = [
+    ['ACTIVE', 'Aktif'],
+    ['UNDER_REVIEW', 'İncelemede'],
+    ['SUSPENDED', 'Askıya Alındı'],
+    ['APPROVED', 'Onaylandı']
+  ].map(([value, label]) => `<option value="${value}" ${workflow.status === value ? 'selected' : ''}>${label}</option>`).join('');
+  return `
+    <div class="field"><label>Durum</label><select id="workflowStatus" ${canEdit ? '' : 'disabled'}>${statusOptions}</select></div>
+    <div class="field"><label>Sahip</label><input id="workflowOwner" type="text" value="${escapeHtml(workflow.owner || '')}" placeholder="Sorumlu kişi" ${canEdit ? '' : 'disabled'}></div>
+    <div class="field"><label>İnceleme Tarihi</label><input id="workflowDueDate" type="date" value="${workflow.review_due_date || ''}" ${canEdit ? '' : 'disabled'}></div>
+    <div class="field"><label>Notlar</label><input id="workflowNotes" type="text" value="${escapeHtml(workflow.notes || '')}" placeholder="Kısa risk notu" ${canEdit ? '' : 'disabled'}></div>
+    <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-2); margin-bottom:12px;">
+      <input id="workflowWatchlist" type="checkbox" ${workflow.watchlist ? 'checked' : ''} ${canEdit ? '' : 'disabled'}> İzleme listesine ekle
+    </label>
+    <div id="workflowMessage" class="v-sub" style="min-height:18px; margin-bottom:10px;"></div>
+    ${canEdit ? `<button class="btn btn-primary" type="button" onclick="saveSupplierWorkflow('${supplierCode}')">İş Akışını Kaydet</button>` : '<div class="country-meta">Bu alanı yalnızca admin veya analist düzenleyebilir.</div>'}
+  `;
+}
+
+async function saveSupplierWorkflow(supplierCode){
+  const message = document.getElementById('workflowMessage');
+  const payload = {
+    status: document.getElementById('workflowStatus').value,
+    watchlist: document.getElementById('workflowWatchlist').checked,
+    owner: document.getElementById('workflowOwner').value.trim() || null,
+    review_due_date: document.getElementById('workflowDueDate').value || null,
+    notes: document.getElementById('workflowNotes').value.trim() || null
+  };
+  try {
+    message.textContent = 'Kaydediliyor...';
+    message.style.color = 'var(--text-3)';
+    await SupplierIQApi.updateSupplierWorkflow(supplierCode, payload);
+    message.textContent = 'İş akışı kaydedildi.';
+    message.style.color = 'var(--low)';
+    await renderSupplierTable();
+  } catch (error) {
+    message.textContent = error.message;
+    message.style.color = 'var(--high)';
+  }
+}
+
+async function renderBackendRecommendations(supplierCode, year){
+  const canGenerate = currentUser && ['admin', 'analyst'].includes(currentUser.role);
+  try {
+    const data = canGenerate
+      ? await SupplierIQApi.generateRecommendations(supplierCode, year)
+      : await SupplierIQApi.listRecommendations({ supplier_code:supplierCode, year, status_filter:'OPEN' });
+    const openItems = data.items.filter(item => item.status === 'OPEN');
+    const primary = openItems[0] || data.items[0];
+    if (!primary) {
+      document.getElementById('aiRecommendationText').textContent = 'Backend öneri kaydı bulunamadı.';
+      document.getElementById('aiTags').innerHTML = '<span class="ai-tag">Kural tabanlı</span>';
+      return;
+    }
+    document.getElementById('aiRecommendationText').textContent = primary.message;
+    document.getElementById('aiTags').innerHTML = data.items.slice(0, 4).map(item => `<span class="ai-tag">${escapeHtml(item.severity)} · ${escapeHtml(item.recommendation_type)}</span>`).join('');
+  } catch (error) {
+    document.getElementById('aiRecommendationText').textContent = error.message;
+    document.getElementById('aiTags').innerHTML = '<span class="ai-tag">Backend öneri</span>';
+  }
+}
+
+async function downloadSupplierReport(){
+  try {
+    await SupplierIQApi.downloadSupplierReport(selectedYear());
+  } catch (error) {
+    setValidationMessage('error', 'Rapor indirilemedi', error.message);
+    navigate('upload');
+  }
+}
+
+async function downloadCurrentDatasetValidationReport(){
+  if (!currentDatasetId) {
+    setValidationMessage('warn', 'Rapor için veri seti seçin', 'Önce bir dosya yükleyin veya geçmişten detay açın.');
+    return;
+  }
+  try {
+    await SupplierIQApi.downloadDatasetValidationReport(currentDatasetId);
+  } catch (error) {
+    setValidationMessage('error', 'Rapor indirilemedi', error.message);
+  }
+}
+
+openDetail = async function(id){
+  try {
+    const supplier = await SupplierIQApi.getSupplierDetail(id, selectedYear());
+    const d = supplier.selected_year;
+    document.getElementById('crumbId').textContent = supplier.supplier_code;
+    document.getElementById('detailName').textContent = supplier.name;
+    document.getElementById('detailSub').textContent = `${supplier.supplier_code} - Raporlama Yılı ${d.year} - ${supplier.industry || 'Sektör belirtilmedi'} - ${supplier.country.name}`;
+    document.getElementById('detailBadge').outerHTML = badgeHtml(d.risk_category).replace('<span class="badge', '<span id="detailBadge" class="badge');
+    document.getElementById('detailScore').textContent = d.mcdm_score;
+    document.getElementById('detailCountry').textContent = supplier.country.name;
+    document.getElementById('detailCountryRisk').innerHTML = '<span style="font-size:12px; color:var(--text-3);">Faz 1 için yalnızca demo</span>';
+    document.getElementById('detailIncidents').textContent = d.incidents_count;
+    const previous = supplier.history.filter(row => row.year < d.year).slice(-1)[0];
+    document.getElementById('detailPastRisk').textContent = previous ? previous.risk_category : '-';
+    const dims = [
+      ['Finansal İstikrar', d.financial_score],
+      ['Teslimat Performansı', d.delivery_score],
+      ['Kalite Uyumu', d.quality_score],
+      ['Mevzuata Uyum', d.regulatory_score],
+      ['Sürdürülebilirlik', d.sustainability_score]
+    ];
+    document.getElementById('dimList').innerHTML = dims.map(([name, val]) => `
+      <div class="dim-row"><span class="dname">${name}</span><div class="dbar"><span style="width:${val}%; background:${val < 55 ? '#DC2626' : val < 75 ? '#D97706' : '#2563EB'}"></span></div><span class="dval">${val}</span></div>`).join('');
+    document.getElementById('contribList').innerHTML = '<div class="country-meta">Açıklanabilir YZ katkısı Faz 1 için yalnızca demo olarak kalır.</div>';
+    document.getElementById('contribTotal').textContent = d.mcdm_score;
+    document.getElementById('predictNum').textContent = '-';
+    document.getElementById('predictMeta').textContent = 'Tahmini risk daha sonraki bir faz için planlanmıştır.';
+    document.getElementById('predictReason').textContent = 'Faz 1 yalnızca deterministik MCDM skorlamasını kaydeder.';
+    document.getElementById('detailTimeline').innerHTML = supplier.history.map(row => `<div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid var(--border);"><span><b style="color:var(--text-1);">${row.year}</b> - Skor ${row.mcdm_score}</span>${badgeHtml(row.risk_category)}</div>`).join('');
+    document.getElementById('aiRecommendationText').textContent = 'Kural tabanlı backend önerileri yükleniyor...';
+    document.getElementById('aiTags').innerHTML = '<span class="ai-tag">Gemini hazır</span><span class="ai-tag">Kural tabanlı yedek</span>';
+    document.getElementById('detailActions').innerHTML = renderWorkflowPanel(supplier.supplier_code, supplier.workflow);
+    renderBackendRecommendations(supplier.supplier_code, d.year);
+    if (radarChart) radarChart.destroy();
+    radarChart = new Chart(document.getElementById('chartRadar'), {
+      type:'radar',
+      data:{ labels:['Finansal','Teslimat','Kalite','Mevzuat','Sürdürülebilirlik'], datasets:[{ data:[d.financial_score,d.delivery_score,d.quality_score,d.regulatory_score,d.sustainability_score], backgroundColor:'rgba(37,99,235,0.15)', borderColor:'#2563EB', borderWidth:2, pointBackgroundColor:'#2563EB', pointRadius:4 }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ r:{ min:0, max:100, ticks:{ display:false, stepSize:25 }, grid:{ color:'#E4E9F1' }, angleLines:{ color:'#E4E9F1' } } } }
+    });
+    if (historyChart) historyChart.destroy();
+    historyChart = new Chart(document.getElementById('chartHistory'), {
+      type:'line',
+      data:{ labels:supplier.history.map(row => String(row.year)), datasets:[{ data:supplier.history.map(row => row.mcdm_score), borderColor:'#2563EB', borderWidth:3, tension:0.35, pointBackgroundColor:'#fff', pointBorderColor:'#2563EB', pointBorderWidth:2, pointRadius:5, fill:true, backgroundColor:'rgba(37,99,235,0.08)' }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ min:0, max:100, grid:{ color:'#EEF1F6' } }, x:{ grid:{ display:false } } } }
+    });
+    navigate('detail');
+  } catch (error) {
+    setValidationMessage('error', 'Tedarikçi detayı yüklenemedi', error.message);
+    navigate('upload');
+  }
+};
+
+function mapCountryRiskFromApi(item){
+  const fallback = COUNTRIES[item.country] || getCountryMeta(item.country);
+  return {
+    name: item.country,
+    code: countryCodeFor(item.country, fallback),
+    flag: fallback.flag || '🌍',
+    region: item.region || fallback.region || '-',
+    lat: fallback.lat || 20,
+    lon: fallback.lon || 0,
+    overall: Math.round(item.overall_score),
+    category: item.category,
+    trend: item.trend,
+    level: item.category === 'Critical' ? 5 : item.category === 'High' ? 4 : item.category === 'Medium' ? 3 : 1,
+    political: item.components.political,
+    economic: item.components.economic,
+    logistics: item.components.logistics,
+    natural: item.components.natural_disaster,
+    trade: item.components.trade,
+    currency: item.components.currency,
+    supplierCount: item.supplier_count,
+    averageSupplierScore: item.average_supplier_score
+  };
+}
+
+function hydrateCountryRiskCache(items){
+  Object.keys(COUNTRIES).forEach(key => delete COUNTRIES[key]);
+  items.forEach(item => {
+    COUNTRIES[item.country] = mapCountryRiskFromApi(item);
+  });
+}
+
+renderCountryRiskDashboard = async function(){
+  try {
+    const data = await SupplierIQApi.listCountryRisks();
+    hydrateCountryRiskCache(data.items);
+    const all = Object.values(COUNTRIES);
+    if (!all.length) {
+      document.getElementById('countryRankList').innerHTML = '<div style="color:var(--text-3); padding:16px;">Henüz ülke riski verisi yok. Önce tedarikçi veri seti analiz edin.</div>';
+      return;
+    }
+    const sorted = [...all].sort((a,b) => b.overall - a.overall);
+    const highest = sorted[0];
+    const lowest = sorted[sorted.length - 1];
+    const avgRisk = Math.round(all.reduce((sum, c) => sum + c.overall, 0) / all.length);
+    document.getElementById('crCountryTotal').textContent = all.length;
+    document.getElementById('crKpiGrid').innerHTML = [
+      { label:'Takip Edilen Ülkeler', value:all.length, color:'var(--primary)' },
+      { label:'Ortalama Ülke Riski', value:avgRisk + '/100', color:'var(--text-1)' },
+      { label:'En Riskli Ülke', value:highest.flag + ' ' + highest.name, color:'var(--high)' },
+      { label:'En Düşük Riskli Ülke', value:lowest.flag + ' ' + lowest.name, color:'var(--low)' }
+    ].map(k => `<div class="card kpi-card"><div class="kpi-top"><span class="kpi-label">${k.label}</span></div><div class="kpi-value" style="font-size:20px; color:${k.color};">${k.value}</div></div>`).join('');
+    renderWorldMap();
+    document.getElementById('countryRankList').innerHTML = sorted.map(c => `
+      <div class="country-row" onclick="openCountryProfile('${c.name}')">
+        <div class="flag-chip">${c.flag}</div>
+        <div style="flex:1;"><div class="country-name">${c.name}</div><div class="country-meta">${c.supplierCount} tedarikçi - ${c.region}</div></div>
+        <div class="risk-meter"><span style="width:${c.overall}%; background:${riskColor(c.category)};"></span></div>
+        ${riskBadgeHtml(c.category)}
+      </div>`).join('');
+    const byCount = [...all].sort((a,b) => b.supplierCount - a.supplierCount).slice(0,10);
+    if (countryConcChart) countryConcChart.destroy();
+    countryConcChart = new Chart(document.getElementById('chartCountryConc'), {
+      type:'bar',
+      data:{ labels:byCount.map(c => c.flag + ' ' + c.name), datasets:[{ data:byCount.map(c => c.supplierCount), backgroundColor:'#2563EB', borderRadius:5 }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ y:{ beginAtZero:true, grid:{ color:'#EEF1F6' } }, x:{ grid:{ display:false } } } }
+    });
+    const top5 = sorted.slice(0,5);
+    const compKeys = ['political','economic','logistics','natural','trade','currency'];
+    if (countryComponentsChart) countryComponentsChart.destroy();
+    countryComponentsChart = new Chart(document.getElementById('chartCountryComponents'), {
+      type:'bar',
+      data:{ labels:top5.map(c => c.flag + ' ' + c.name), datasets:compKeys.map((k, idx) => ({ label:k, data:top5.map(c => c[k]), backgroundColor:['#2563EB','#7C3AED','#0EA5E9','#D97706','#DC2626','#16A34A'][idx], borderRadius:4 })) },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } }, scales:{ y:{ beginAtZero:true, max:100, grid:{ color:'#EEF1F6' } }, x:{ grid:{ display:false } } } }
+    });
+  } catch (error) {
+    document.getElementById('countryRankList').innerHTML = `<div style="color:var(--high); padding:16px;">${escapeHtml(error.message)}</div>`;
+  }
+};
+
+openCountryProfile = async function(name){
+  try {
+    const item = await SupplierIQApi.getCountryRisk(name);
+    const c = mapCountryRiskFromApi(item);
+    COUNTRIES[name] = c;
+    const suppliers = await SupplierIQApi.getSuppliers({ country:name, limit:100, offset:0 });
+    document.getElementById('cpCrumb').textContent = name;
+    document.getElementById('cpFlag').textContent = c.flag;
+    document.getElementById('cpName').textContent = name;
+    const cpBadgeEl = document.getElementById('cpBadge');
+    cpBadgeEl.className = 'risk-badge risk-' + c.category;
+    cpBadgeEl.textContent = c.category;
+    document.getElementById('cpSub').textContent = c.region + ' - Risk Seviyesi ' + c.level + '/5';
+    document.getElementById('cpScore').textContent = c.overall;
+    document.getElementById('cpSupplierCount').textContent = c.supplierCount;
+    document.getElementById('cpAvgScore').textContent = c.averageSupplierScore || '-';
+    document.getElementById('cpLevel').textContent = c.level + ' / 5';
+    document.getElementById('cpTrend').innerHTML = trendChip(c.trend);
+    const compKeys = [['political','Political Risk'],['economic','Economic Risk'],['logistics','Logistics Risk'],['natural','Natural Disaster Risk'],['trade','Trade Restriction Risk'],['currency','Currency Risk']];
+    document.getElementById('cpComponents').innerHTML = compKeys.map(([k,label]) => `<div class="risk-comp-item"><div class="rc-label"><span>${label}</span><span>${c[k]}</span></div><div class="rc-bar"><span style="width:${c[k]}%; background:${riskColor(categorizeCountryRisk(c[k]))};"></span></div></div>`).join('');
+    document.getElementById('cpAiSummary').textContent = `${name} için ülke riski PostgreSQL kayıtlarından yüklenir. Mevcut kategori ${c.category}, genel skor ${c.overall}/100.`;
+    document.getElementById('cpAiRecommendation').textContent = 'Faz 5 MVP: ülke riski manuel güncellenebilir, canlı dış veri akışı henüz yoktur.';
+    document.getElementById('cpSupplierTableBody').innerHTML = suppliers.items.map(item => `<tr><td class="id-cell">${item.supplier_code}</td><td class="mono" style="font-weight:700;">${item.score.mcdm_score}</td><td>${badgeHtml(item.score.risk_category)}</td><td class="mono">${item.score.incidents_count}</td><td><button class="view-btn" onclick="openDetail('${item.supplier_code}')">Görüntüle</button></td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--text-3);">Bu ülkeden tedarikçi bulunmuyor.</td></tr>';
+    if (countryTrendChart) countryTrendChart.destroy();
+    countryTrendChart = new Chart(document.getElementById('chartCountryTrend'), {
+      type:'line',
+      data:{ labels:YEARS.map(String), datasets:[{ data:YEARS.map(() => c.overall), borderColor:riskColor(c.category), borderWidth:3, tension:0.35, pointRadius:5, fill:true, backgroundColor:riskColor(c.category) + '22' }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ min:0, max:100, grid:{ color:'#EEF1F6' } }, x:{ grid:{ display:false } } } }
+    });
+    navigate('countryprofile');
+  } catch (error) {
+    document.getElementById('countryRankList').innerHTML = `<div style="color:var(--high); padding:16px;">${escapeHtml(error.message)}</div>`;
+  }
+};
+
+async function renderSettings(){
+  if (!currentUser || currentUser.role !== 'admin') {
+    navigate('dashboard');
+    return;
+  }
+  const body = document.getElementById('usersTableBody');
+  const summary = document.getElementById('userListSummary');
+  if (!body || !summary) return;
+  body.innerHTML = '<tr><td colspan="4" style="color:var(--text-3);">Kullanıcılar yükleniyor...</td></tr>';
+  try {
+    const data = await SupplierIQApi.listUsers({ limit: 100, offset: 0 });
+    summary.textContent = data.total + ' kullanıcı';
+    body.innerHTML = data.items.map(user => {
+      const status = user.is_active
+        ? '<span class="status-pill status-ok">Aktif</span>'
+        : '<span class="status-pill status-warn">Pasif</span>';
+      return `<tr>
+        <td class="id-cell">${escapeHtml(user.email)}<div class="country-meta">${escapeHtml(user.full_name || '-')}</div></td>
+        <td>
+          <select data-user-role="${user.id}" style="border:1px solid var(--border); border-radius:8px; padding:7px 8px; font-family:inherit;">
+            <option value="viewer" ${user.role === 'viewer' ? 'selected' : ''}>Görüntüleyici</option>
+            <option value="analyst" ${user.role === 'analyst' ? 'selected' : ''}>Analist</option>
+            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Yönetici</option>
+          </select>
+        </td>
+        <td>${status}</td>
+        <td>
+          <button class="view-btn" onclick="saveUserRole(${user.id})">Kaydet</button>
+          <button class="view-btn" onclick="toggleUserActive(${user.id}, ${!user.is_active})">${user.is_active ? 'Pasifleştir' : 'Aktifleştir'}</button>
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="4" style="color:var(--text-3);">Kullanıcı bulunamadı.</td></tr>';
+  } catch (error) {
+    body.innerHTML = `<tr><td colspan="4" style="color:var(--high);">${escapeHtml(error.message)}</td></tr>`;
+  }
+}
+
+async function createSettingsUser(){
+  const message = document.getElementById('userSettingsMessage');
+  const button = document.getElementById('createUserButton');
+  const payload = {
+    full_name: document.getElementById('newUserName').value.trim() || null,
+    email: document.getElementById('newUserEmail').value.trim(),
+    password: document.getElementById('newUserPassword').value,
+    role: document.getElementById('newUserRole').value
+  };
+  if (!payload.email || !payload.password) {
+    message.textContent = 'E-posta ve geçici şifre zorunludur.';
+    message.style.color = 'var(--high)';
+    return;
+  }
+  try {
+    button.disabled = true;
+    message.textContent = 'Kullanıcı oluşturuluyor...';
+    message.style.color = 'var(--text-3)';
+    await SupplierIQApi.createUser(payload);
+    document.getElementById('newUserName').value = '';
+    document.getElementById('newUserEmail').value = '';
+    document.getElementById('newUserPassword').value = '';
+    document.getElementById('newUserRole').value = 'viewer';
+    message.textContent = 'Kullanıcı oluşturuldu.';
+    message.style.color = 'var(--low)';
+    await renderSettings();
+  } catch (error) {
+    message.textContent = error.message;
+    message.style.color = 'var(--high)';
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function saveUserRole(userId){
+  const select = document.querySelector(`[data-user-role="${userId}"]`);
+  const message = document.getElementById('userSettingsMessage');
+  try {
+    await SupplierIQApi.updateUser(userId, { role: select.value });
+    message.textContent = 'Rol güncellendi.';
+    message.style.color = 'var(--low)';
+    await renderSettings();
+  } catch (error) {
+    message.textContent = error.message;
+    message.style.color = 'var(--high)';
+  }
+}
+
+async function toggleUserActive(userId, isActive){
+  const message = document.getElementById('userSettingsMessage');
+  try {
+    await SupplierIQApi.updateUser(userId, { is_active: isActive });
+    message.textContent = isActive ? 'Kullanıcı aktifleştirildi.' : 'Kullanıcı pasifleştirildi.';
+    message.style.color = 'var(--low)';
+    await renderSettings();
+  } catch (error) {
+    message.textContent = error.message;
+    message.style.color = 'var(--high)';
+  }
+}
+
+initApp = function(){
+  renderPreviewTable();
+  setValidationMessage('ok', 'CSV veya XLSX yüklemesi bekleniyor', '13 giriş sütunu beklenir. MCDM skoru ve risk kategorisi backend tarafından hesaplanır.');
+  renderDashboard();
+  renderSupplierTable();
+  renderDatasetHistory();
+  navigate('dashboard');
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('datasetFileInput');
+  const browse = document.getElementById('browseDatasetButton');
+  const dropzone = document.getElementById('dropzone');
+  const analyze = document.getElementById('analyzeDatasetButton');
+  const createUserButton = document.getElementById('createUserButton');
+  if (browse) browse.addEventListener('click', () => input.click());
+  if (createUserButton) createUserButton.addEventListener('click', createSettingsUser);
+  if (input) input.addEventListener('change', event => handleDatasetFile(event.target.files[0]));
+  if (dropzone) {
+    ['dragenter','dragover'].forEach(name => dropzone.addEventListener(name, event => { event.preventDefault(); dropzone.classList.add('dragging'); }));
+    ['dragleave','drop'].forEach(name => dropzone.addEventListener(name, event => { event.preventDefault(); dropzone.classList.remove('dragging'); }));
+    dropzone.addEventListener('drop', event => handleDatasetFile(event.dataTransfer.files[0]));
+  }
+  if (analyze) analyze.addEventListener('click', async () => {
+    if (!currentDatasetId || currentDatasetHasErrors) return;
+    analyze.disabled = true;
+    setValidationMessage('warn', 'Veri seti analiz ediliyor', 'Tedarikçiler ve backend tarafından hesaplanan MCDM skorları kaydediliyor.');
+    try {
+      await SupplierIQApi.analyzeDataset(currentDatasetId);
+      const report = await SupplierIQApi.getDatasetValidation(currentDatasetId);
+      renderValidationReport(report);
+      analyze.disabled = true;
+      await renderDashboard();
+      await renderSupplierTable();
+      await renderDatasetHistory();
+      navigate('dashboard');
+    } catch (error) {
+      let renderedReport = false;
+      if (currentDatasetId) {
+        try {
+          const report = await SupplierIQApi.getDatasetValidation(currentDatasetId);
+          renderValidationReport(report);
+          renderedReport = true;
+        } catch (_) {}
+      }
+      if (!renderedReport) setValidationMessage('error', 'Analiz başarısız', error.message);
+    }
+  });
+  if (SupplierIQApi.getToken()) {
+    SupplierIQApi.getCurrentUser()
+      .then(user => startSession(user))
+      .catch(() => showLogin('Oturum süresi doldu. Lütfen tekrar giriş yapın.'));
+  }
+});
+
+window.addEventListener('supplieriq:unauthorized', event => {
+  showLogin(event.detail?.message || 'Oturum süresi doldu. Lütfen tekrar giriş yapın.');
+});
+</script>
+
+</body>
+</html>
+
