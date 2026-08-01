@@ -1,11 +1,12 @@
-"""initial phase 1 tables
+﻿"""initial phase 1 tables
 
 Revision ID: 20260720_0001
 Revises:
 Create Date: 2026-07-20
 """
-from alembic import op
 import sqlalchemy as sa
+
+from alembic import op
 
 revision = "20260720_0001"
 down_revision = None
@@ -20,8 +21,8 @@ def upgrade() -> None:
         sa.Column("name", sa.String(length=120), nullable=False),
         sa.Column("iso_code", sa.String(length=3), nullable=True),
         sa.Column("region", sa.String(length=120), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("CURRENT_TIMESTAMP"), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("CURRENT_TIMESTAMP"), nullable=False),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("name"),
     )
@@ -36,7 +37,7 @@ def upgrade() -> None:
         sa.Column("valid_rows", sa.Integer(), nullable=False),
         sa.Column("invalid_rows", sa.Integer(), nullable=False),
         sa.Column("warning_count", sa.Integer(), nullable=False),
-        sa.Column("uploaded_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("uploaded_at", sa.DateTime(timezone=True), server_default=sa.text("CURRENT_TIMESTAMP"), nullable=False),
         sa.Column("analyzed_at", sa.DateTime(timezone=True), nullable=True),
         sa.CheckConstraint("status IN ('UPLOADED', 'VALIDATED', 'VALIDATION_FAILED', 'ANALYZING', 'COMPLETED', 'FAILED')", name="ck_dataset_upload_status"),
         sa.PrimaryKeyConstraint("id"),
@@ -49,8 +50,8 @@ def upgrade() -> None:
         sa.Column("country_id", sa.Integer(), nullable=False),
         sa.Column("region", sa.String(length=120), nullable=True),
         sa.Column("industry", sa.String(length=160), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("CURRENT_TIMESTAMP"), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("CURRENT_TIMESTAMP"), nullable=False),
         sa.ForeignKeyConstraint(["country_id"], ["countries.id"]),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("supplier_code"),
@@ -65,7 +66,7 @@ def upgrade() -> None:
         sa.Column("error_code", sa.String(length=80), nullable=False),
         sa.Column("message", sa.String(length=500), nullable=False),
         sa.Column("severity", sa.String(length=20), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("CURRENT_TIMESTAMP"), nullable=False),
         sa.CheckConstraint("severity IN ('WARNING', 'ERROR')", name="ck_validation_error_severity"),
         sa.ForeignKeyConstraint(["dataset_upload_id"], ["dataset_uploads.id"]),
         sa.PrimaryKeyConstraint("id"),
@@ -87,8 +88,8 @@ def upgrade() -> None:
         sa.Column("risk_category", sa.String(length=20), nullable=False),
         sa.Column("formula_version", sa.String(length=40), nullable=False),
         sa.Column("dataset_upload_id", sa.String(length=36), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("CURRENT_TIMESTAMP"), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("CURRENT_TIMESTAMP"), nullable=False),
         sa.CheckConstraint("delivery_score >= 0 AND delivery_score <= 100", name="ck_delivery_score_range"),
         sa.CheckConstraint("financial_score >= 0 AND financial_score <= 100", name="ck_financial_score_range"),
         sa.CheckConstraint("incidents_count >= 0", name="ck_incidents_nonnegative"),

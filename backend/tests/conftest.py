@@ -7,9 +7,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import get_settings
+from app.db import base  # noqa: F401
 from app.db.session import Base, get_db
 from app.main import app
-from app.db import base  # noqa: F401
 from app.services.auth_service import ensure_user
 
 
@@ -28,6 +28,8 @@ def client(db_session: Session, tmp_path: Path) -> Generator[TestClient, None, N
     settings = get_settings()
     settings.upload_directory = tmp_path / "uploads"
     settings.gemini_api_key = None
+    settings.anthropic_api_key = None
+    settings.claude_api_key = None
     settings.upload_directory.mkdir()
 
     def override_get_db() -> Generator[Session, None, None]:

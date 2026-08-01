@@ -1,11 +1,12 @@
-"""add supplier risk workflows
+﻿"""add supplier risk workflows
 
 Revision ID: 20260728_0003
 Revises: 20260725_0002
 Create Date: 2026-07-28
 """
-from alembic import op
 import sqlalchemy as sa
+
+from alembic import op
 
 revision = "20260728_0003"
 down_revision = "20260725_0002"
@@ -23,8 +24,8 @@ def upgrade() -> None:
         sa.Column("owner", sa.String(length=255), nullable=True),
         sa.Column("review_due_date", sa.Date(), nullable=True),
         sa.Column("notes", sa.Text(), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("CURRENT_TIMESTAMP"), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("CURRENT_TIMESTAMP"), nullable=False),
         sa.CheckConstraint("status IN ('ACTIVE', 'UNDER_REVIEW', 'SUSPENDED', 'APPROVED')", name="ck_supplier_workflow_status"),
         sa.ForeignKeyConstraint(["supplier_id"], ["suppliers.id"]),
         sa.PrimaryKeyConstraint("id"),

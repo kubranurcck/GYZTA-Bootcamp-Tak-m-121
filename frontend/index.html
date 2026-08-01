@@ -260,6 +260,7 @@
   .ai-text{font-size:13.5px; line-height:1.65; color:#1E293B; margin:0 0 14px;}
   .ai-tags{display:flex; gap:8px; flex-wrap:wrap;}
   .ai-tag{font-size:12px; font-weight:600; padding:5px 11px; border-radius:20px; background:#fff; border:1px solid var(--primary-100); color:var(--primary);}
+  .ai-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;}
 
   .chart-box{position:relative; width:100%;}
 
@@ -1064,7 +1065,7 @@
             <div class="ai-icon">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M12 3L13.8 9.2L20 11L13.8 12.8L12 19L10.2 12.8L4 11L10.2 9.2L12 3Z" stroke-linejoin="round"/></svg>
             </div>
-            <div><h3>YZ Önerisi</h3><span>Gemini etkinse harici YZ, aksi halde kural tabanlı öneriler kullanılır</span></div>
+            <div><h3>YZ Önerisi</h3><span>Claude etkinse harici yapay zekâ, aksi halde kural tabanlı öneriler kullanılır</span></div>
           </div>
           <p class="ai-text" id="aiRecommendationText">-</p>
           <div class="ai-tags" id="aiTags"></div>
@@ -2564,6 +2565,22 @@ async function saveSupplierWorkflow(supplierCode){
   }
 }
 
+const REC_TYPE_LABELS = {
+  FIN_REVIEW: 'Finansal İnceleme', REG_COMPLIANCE: 'Mevzuat Uyumu', REG_AUDIT: 'Mevzuat Denetimi',
+  INCIDENT_MONITOR: 'Olay Takibi', INCIDENT_REVIEW: 'Olay İncelemesi',
+  SUSTAIN_IMPROVE: 'Sürdürülebilirlik', SUSTAINABILITY_REVIEW: 'Sürdürülebilirlik', SUSTAINABILITY_ACTION: 'Sürdürülebilirlik',
+  DELIVERY_ACTION: 'Teslimat Aksiyonu', DELIVERY_RECOVERY: 'Teslimat İyileştirme',
+  QUAL_MONITOR: 'Kalite Takibi', HIGH_RISK_REVIEW: 'Yüksek Risk İncelemesi',
+  SUPP_DIVERSIFY: 'Tedarik Çeşitlendirme', STANDARD_MONITORING: 'Standart İzleme'
+};
+const SEV_COLORS = { LOW: '#16A34A', MEDIUM: '#D97706', HIGH: '#DC2626' };
+function aiTagHtml(item){
+  const sev = String(item.severity || 'MEDIUM').toUpperCase();
+  const color = SEV_COLORS[sev] || '#64748B';
+  const label = REC_TYPE_LABELS[item.recommendation_type] || item.recommendation_type;
+  return `<span class="ai-tag" style="border-color:${color}4D; color:${color};"><span class="ai-dot" style="background:${color};"></span>${escapeHtml(sev)} · ${escapeHtml(label)}</span>`;
+}
+
 async function renderBackendRecommendations(supplierCode, year){
   const canGenerate = currentUser && ['admin', 'analyst'].includes(currentUser.role);
   try {
@@ -2578,10 +2595,10 @@ async function renderBackendRecommendations(supplierCode, year){
       return;
     }
     document.getElementById('aiRecommendationText').textContent = primary.message;
-    document.getElementById('aiTags').innerHTML = data.items.slice(0, 4).map(item => `<span class="ai-tag">${escapeHtml(item.severity)} · ${escapeHtml(item.recommendation_type)}</span>`).join('');
+    document.getElementById('aiTags').innerHTML = data.items.slice(0, 4).map(aiTagHtml).join('');
   } catch (error) {
     document.getElementById('aiRecommendationText').textContent = error.message;
-    document.getElementById('aiTags').innerHTML = '<span class="ai-tag">Backend öneri</span>';
+    document.getElementById('aiTags').innerHTML = '<span class="ai-tag">Öneri alınamadı</span>';
   }
 }
 
@@ -2636,7 +2653,7 @@ openDetail = async function(id){
     document.getElementById('predictReason').textContent = 'Faz 1 yalnızca deterministik MCDM skorlamasını kaydeder.';
     document.getElementById('detailTimeline').innerHTML = supplier.history.map(row => `<div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid var(--border);"><span><b style="color:var(--text-1);">${row.year}</b> - Skor ${row.mcdm_score}</span>${badgeHtml(row.risk_category)}</div>`).join('');
     document.getElementById('aiRecommendationText').textContent = 'Kural tabanlı backend önerileri yükleniyor...';
-    document.getElementById('aiTags').innerHTML = '<span class="ai-tag">Gemini hazır</span><span class="ai-tag">Kural tabanlı yedek</span>';
+    document.getElementById('aiTags').innerHTML = '<span class="ai-tag">Claude ile öneriler üretiliyor…</span>';
     document.getElementById('detailActions').innerHTML = renderWorkflowPanel(supplier.supplier_code, supplier.workflow);
     renderBackendRecommendations(supplier.supplier_code, d.year);
     if (radarChart) radarChart.destroy();

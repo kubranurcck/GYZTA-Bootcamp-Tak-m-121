@@ -21,8 +21,15 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.6-flash"
     gemini_api_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
     gemini_timeout_seconds: float = Field(default=12.0, gt=0)
+    anthropic_api_key: str | None = None
+    claude_api_key: str | None = None
+    claude_model: str = "claude-haiku-4-5-20251001"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    @property
+    def active_ai_api_key(self) -> str | None:
+        return self.anthropic_api_key or self.claude_api_key or self.gemini_api_key
 
     @property
     def max_upload_size_bytes(self) -> int:

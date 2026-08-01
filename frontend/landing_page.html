@@ -260,6 +260,7 @@
   .ai-text{font-size:13.5px; line-height:1.65; color:#1E293B; margin:0 0 14px;}
   .ai-tags{display:flex; gap:8px; flex-wrap:wrap;}
   .ai-tag{font-size:12px; font-weight:600; padding:5px 11px; border-radius:20px; background:#fff; border:1px solid var(--primary-100); color:var(--primary);}
+  .ai-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;}
 
   .chart-box{position:relative; width:100%;}
 
@@ -493,13 +494,13 @@
     <div class="content">
 
       <!-- ======================================================= -->
-      <!-- PAGE 1 â€” DASHBOARD -->
+      <!-- PAGE 1 — DASHBOARD -->
       <!-- ======================================================= -->
       <section id="page-dashboard" class="page active">
         <div class="page-head">
           <div>
             <h1>Tedarikçi Performans Özeti</h1>
-            <p>Live snapshot across 18 suppliers Â· Last dataset sync: Jul 4, 2026, 09:12</p>
+            <p>Live snapshot across 18 suppliers · Last dataset sync: Jul 4, 2026, 09:12</p>
           </div>
           <button class="btn btn-primary" data-write-auth="true" onclick="navigate('upload')">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5V19M5 12H19" stroke-linecap="round"/></svg>
@@ -603,7 +604,7 @@
                 <h3>Son Veri Seti Yüklemesi</h3>
               </div>
               <div class="upload-title">supplier_dataset_2026_Q2.xlsx</div>
-              <div class="upload-meta">18 rows Â· 11 columns Â· Uploaded Jul 4, 2026, 09:12 by Merve T.</div>
+              <div class="upload-meta">18 rows · 11 columns · Uploaded Jul 4, 2026, 09:12 by Merve T.</div>
               <div style="margin:14px 0;"><span class="status-pill status-ok">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17L4 12" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 Processed successfully</span>
@@ -637,7 +638,7 @@
       </section>
 
       <!-- ======================================================= -->
-      <!-- PAGE 2 â€” UPLOAD DATASET -->
+      <!-- PAGE 2 — UPLOAD DATASET -->
       <!-- ======================================================= -->
       <section id="page-upload" class="page">
         <div class="page-head">
@@ -706,7 +707,7 @@
       </section>
 
       <!-- ======================================================= -->
-      <!-- PAGE 3 â€” SUPPLIER LIST -->
+      <!-- PAGE 3 — SUPPLIER LIST -->
       <!-- ======================================================= -->
       <section id="page-suppliers" class="page">
         <div class="page-head">
@@ -766,7 +767,7 @@
       </section>
 
       <!-- ======================================================= -->
-      <!-- PAGE â€” COUNTRY RISK DASHBOARD -->
+      <!-- PAGE — COUNTRY RISK DASHBOARD -->
       <!-- ======================================================= -->
       <section id="page-countryrisk" class="page">
         <div class="page-head">
@@ -806,39 +807,39 @@
         </div>
 
         <div class="card card-pad">
-          <div class="card-head"><div><h3>En Riskli Ülkeler — Bileşen Dağılımı</h3><div class="sub">Political Â· Economic Â· Logistics Â· Natural Disaster Â· Trade Â· Currency</div></div></div>
+          <div class="card-head"><div><h3>En Riskli Ülkeler — Bileşen Dağılımı</h3><div class="sub">Political · Economic · Logistics · Natural Disaster · Trade · Currency</div></div></div>
           <div class="chart-box" style="height:280px;"><canvas id="chartCountryComponents"></canvas></div>
         </div>
       </section>
 
       <!-- ======================================================= -->
-      <!-- PAGE â€” COUNTRY PROFILE -->
+      <!-- PAGE — COUNTRY PROFILE -->
       <!-- ======================================================= -->
       <section id="page-countryprofile" class="page">
-        <div class="breadcrumb"><a onclick="navigate('countryrisk')">Ülke Riski Pano</a> <span>/</span> <span id="cpCrumb">â€”</span></div>
+        <div class="breadcrumb"><a onclick="navigate('countryrisk')">Ülke Riski Pano</a> <span>/</span> <span id="cpCrumb">—</span></div>
 
         <div class="card cp-header">
-          <div class="cp-flag" id="cpFlag">ğŸŒ</div>
+          <div class="cp-flag" id="cpFlag">🌍</div>
           <div style="flex:1;">
-            <div class="detail-id-row"><h1 id="cpName">â€”</h1><span class="badge" id="cpBadge">â€”</span></div>
-            <div class="detail-sub" id="cpSub">â€”</div>
+            <div class="detail-id-row"><h1 id="cpName">—</h1><span class="badge" id="cpBadge">—</span></div>
+            <div class="detail-sub" id="cpSub">—</div>
           </div>
           <div class="overall-score-box">
-            <div class="num" id="cpScore">â€”</div>
+            <div class="num" id="cpScore">—</div>
             <div class="lbl">Overall Ülke Riski</div>
           </div>
         </div>
 
         <div class="kpi-mini-grid">
-          <div class="card kpi-mini"><div class="lbl">Buradan Tedarik Edilenler</div><div class="val" id="cpSupplierCount">â€”</div></div>
-          <div class="card kpi-mini"><div class="lbl">Ort. Tedarikçi Skoru</div><div class="val" id="cpAvgScore">â€”</div></div>
-          <div class="card kpi-mini"><div class="lbl">Risk Seviyesi</div><div class="val" id="cpLevel">â€”</div></div>
-          <div class="card kpi-mini"><div class="lbl">12-Month Trend</div><div class="val" id="cpTrend">â€”</div></div>
+          <div class="card kpi-mini"><div class="lbl">Buradan Tedarik Edilenler</div><div class="val" id="cpSupplierCount">—</div></div>
+          <div class="card kpi-mini"><div class="lbl">Ort. Tedarikçi Skoru</div><div class="val" id="cpAvgScore">—</div></div>
+          <div class="card kpi-mini"><div class="lbl">Risk Seviyesi</div><div class="val" id="cpLevel">—</div></div>
+          <div class="card kpi-mini"><div class="lbl">12-Month Trend</div><div class="val" id="cpTrend">—</div></div>
         </div>
 
         <div class="detail-grid">
           <div class="card card-pad">
-            <div class="card-head"><div><h3>Risk Bileşenleri</h3><div class="sub">0â€“100, higher = riskier</div></div></div>
+            <div class="card-head"><div><h3>Risk Bileşenleri</h3><div class="sub">0—100, higher = riskier</div></div></div>
             <div class="risk-comp-grid" id="cpComponents"></div>
           </div>
           <div class="card card-pad">
@@ -852,8 +853,8 @@
             <div class="ai-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2L14.6 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.4 8.5L12 2Z" stroke-linejoin="round"/></svg></div>
             <div><h3>YZ Ülke Özeti</h3><span>Mevcut risk bileşenleri ve tedarikçi yoğunluğundan oluşturulur</span></div>
           </div>
-          <p class="ai-text" id="cpAiSummary">â€”</p>
-          <p class="ai-text" id="cpAiRecommendation" style="font-weight:600;">â€”</p>
+          <p class="ai-text" id="cpAiSummary">—</p>
+          <p class="ai-text" id="cpAiRecommendation" style="font-weight:600;">—</p>
         </div>
 
         <div class="card card-pad">
@@ -866,7 +867,7 @@
       </section>
 
       <!-- ======================================================= -->
-      <!-- PAGE â€” SUPPLIER COMPARISON -->
+      <!-- PAGE — SUPPLIER COMPARISON -->
       <!-- ======================================================= -->
       <section id="page-compare" class="page">
         <div class="page-head">
@@ -876,7 +877,7 @@
           <div class="compare-picker" id="comparePicker"></div>
           <div class="compare-add">
             <select id="compareAdd" onchange="addToCompare(this.value); this.value='';">
-              <option value="">+ Add supplier to comparisonâ€¦</option>
+              <option value="">+ Add supplier to comparison…</option>
             </select>
           </div>
         </div>
@@ -900,7 +901,7 @@
       </section>
 
       <!-- ======================================================= -->
-      <!-- PAGE â€” AI ACTION CENTER -->
+      <!-- PAGE — AI ACTION CENTER -->
       <!-- ======================================================= -->
       <section id="page-actions" class="page">
         <div class="page-head">
@@ -914,7 +915,7 @@
       </section>
 
       <!-- ======================================================= -->
-      <!-- PAGE â€” ALERT CENTER -->
+      <!-- PAGE — ALERT CENTER -->
       <!-- ======================================================= -->
       <section id="page-alerts" class="page">
         <div class="page-head">
@@ -965,22 +966,22 @@
       </section>
 
       <!-- ======================================================= -->
-      <!-- PAGE 4 â€” SUPPLIER DETAIL -->
+      <!-- PAGE 4 — SUPPLIER DETAIL -->
       <!-- ======================================================= -->
       <section id="page-detail" class="page">
-        <div class="breadcrumb"><a onclick="navigate('suppliers')">Tedarikçi Listesi</a> <span>/</span> <span id="crumbId">â€”</span></div>
+        <div class="breadcrumb"><a onclick="navigate('suppliers')">Tedarikçi Listesi</a> <span>/</span> <span id="crumbId">—</span></div>
 
         <div class="card detail-header">
           <div>
             <div class="detail-id-row">
-              <h1 id="detailName">â€”</h1>
-              <span class="badge" id="detailBadge">â€”</span>
+              <h1 id="detailName">—</h1>
+              <span class="badge" id="detailBadge">—</span>
             </div>
-            <div class="detail-sub" id="detailSub">â€”</div>
+            <div class="detail-sub" id="detailSub">—</div>
           </div>
           <div style="display:flex; align-items:center; gap:28px;">
             <div class="overall-score-box">
-              <div class="num" id="detailScore">â€”</div>
+              <div class="num" id="detailScore">—</div>
               <div class="lbl">Birleşik Risk Skoru</div>
             </div>
             <button class="btn" onclick="downloadSupplierReport()">
@@ -991,9 +992,9 @@
         </div>
 
         <div class="kpi-mini-grid">
-          <div class="card kpi-mini"><div class="lbl">Ülke</div><div class="val" id="detailCountry" style="font-size:15px;">â€”</div></div>
-          <div class="card kpi-mini"><div class="lbl">Ülke Riski Score</div><div class="val" id="detailCountryRisk">â€”</div></div>
-          <div class="card kpi-mini"><div class="lbl">Olay Sayısı</div><div class="val" id="detailIncidents">â€”</div></div>
+          <div class="card kpi-mini"><div class="lbl">Ülke</div><div class="val" id="detailCountry" style="font-size:15px;">—</div></div>
+          <div class="card kpi-mini"><div class="lbl">Ülke Riski Score</div><div class="val" id="detailCountryRisk">—</div></div>
+          <div class="card kpi-mini"><div class="lbl">Olay Sayısı</div><div class="val" id="detailIncidents">—</div></div>
           <div class="card kpi-mini"><div class="lbl">Önceki Risk Seviyesi</div><div class="val" id="detailPastRisk">-</div></div>
         </div>
 
@@ -1020,7 +1021,7 @@
           <div class="card card-pad">
             <div class="card-head"><div><h3>Açıklanabilir YZ — Risk Katkısı</h3><div class="sub">Her faktörün toplam risk skorunu nasıl etkilediği</div></div></div>
             <div class="contrib-list" id="contribList"></div>
-            <div class="contrib-total"><span>Toplam Risk Skoru</span><span id="contribTotal">â€”</span></div>
+            <div class="contrib-total"><span>Toplam Risk Skoru</span><span id="contribTotal">—</span></div>
           </div>
         </div>
 
@@ -1032,11 +1033,11 @@
             <div class="predict-box">
               <div class="predict-arrow" id="predictArrowBox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 19V5M5 12L12 5L19 12" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
               <div>
-                <div class="predict-num" id="predictNum">â€”</div>
-                <div class="country-meta" id="predictMeta">â€”</div>
+                <div class="predict-num" id="predictNum">—</div>
+                <div class="country-meta" id="predictMeta">—</div>
               </div>
               <div style="margin-left:auto; max-width:280px;">
-                <div class="country-meta" id="predictReason">â€”</div>
+                <div class="country-meta" id="predictReason">—</div>
               </div>
             </div>
           </div>
@@ -1051,9 +1052,9 @@
             <div class="ai-icon">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M12 3L13.8 9.2L20 11L13.8 12.8L12 19L10.2 12.8L4 11L10.2 9.2L12 3Z" stroke-linejoin="round"/></svg>
             </div>
-            <div><h3>YZ Önerisi</h3><span>Yalnızca demo alanı; harici YZ Faz 2 için planlanmıştır</span></div>
+            <div><h3>YZ Önerisi</h3><span>Claude etkinse harici yapay zekâ, aksi halde kural tabanlı öneriler kullanılır</span></div>
           </div>
-          <p class="ai-text" id="aiRecommendationText">â€”</p>
+          <p class="ai-text" id="aiRecommendationText">—</p>
           <div class="ai-tags" id="aiTags"></div>
         </div>
 
@@ -1073,30 +1074,30 @@ let SUPPLIER_COUNT = 0;
 
 /* ============================================================
    COUNTRY RISK ENGINE
-   Reusable, data-driven â€” nothing about scoring is hardcoded
+   Reusable, data-driven — nothing about scoring is hardcoded
    per-country; every country is scored through the same formula.
    ============================================================ */
 const COUNTRY_RISK_WEIGHTS = { political:0.25, economic:0.20, logistics:0.15, natural:0.15, trade:0.15, currency:0.10 };
 
 const COUNTRIES_RAW = {
-  'China':           { flag:'ğŸ‡¨ğŸ‡³', region:'Asia Pacific',         lat:35,  lon:105,  political:55, economic:40, logistics:25, natural:35, trade:60, currency:35, trend:'Worsening' },
-  'Germany':         { flag:'ğŸ‡©ğŸ‡ª', region:'Europe',               lat:51,  lon:10,   political:12, economic:22, logistics:10, natural:15, trade:20, currency:12, trend:'Stable' },
-  'Turkey':          { flag:'ğŸ‡¹ğŸ‡·', region:'Europe / Middle East', lat:39,  lon:35,   political:55, economic:60, logistics:30, natural:45, trade:35, currency:70, trend:'Worsening' },
-  'USA':             { flag:'ğŸ‡ºğŸ‡¸', region:'North America',        lat:39,  lon:-98,  political:25, economic:20, logistics:15, natural:30, trade:30, currency:10, trend:'Stable' },
-  'Mexico':          { flag:'ğŸ‡²ğŸ‡½', region:'North America',        lat:23,  lon:-102, political:38, economic:35, logistics:30, natural:35, trade:25, currency:30, trend:'Improving' },
-  'India':           { flag:'ğŸ‡®ğŸ‡³', region:'Asia Pacific',         lat:21,  lon:78,   political:35, economic:38, logistics:45, natural:40, trade:30, currency:35, trend:'Improving' },
-  'Vietnam':         { flag:'ğŸ‡»ğŸ‡³', region:'Asia Pacific',         lat:16,  lon:108,  political:30, economic:35, logistics:40, natural:45, trade:35, currency:30, trend:'Improving' },
-  'Poland':          { flag:'ğŸ‡µğŸ‡±', region:'Europe',               lat:52,  lon:19,   political:25, economic:28, logistics:18, natural:15, trade:20, currency:22, trend:'Stable' },
-  'Romania':         { flag:'ğŸ‡·ğŸ‡´', region:'Europe',               lat:46,  lon:25,   political:30, economic:35, logistics:28, natural:20, trade:25, currency:30, trend:'Stable' },
-  'Japan':           { flag:'ğŸ‡¯ğŸ‡µ', region:'Asia Pacific',         lat:36,  lon:138,  political:15, economic:25, logistics:12, natural:55, trade:18, currency:20, trend:'Stable' },
-  'South Korea':     { flag:'ğŸ‡°ğŸ‡·', region:'Asia Pacific',         lat:36,  lon:128,  political:30, economic:25, logistics:15, natural:25, trade:22, currency:20, trend:'Stable' },
-  'Thailand':        { flag:'ğŸ‡¹ğŸ‡­', region:'Asia Pacific',         lat:15,  lon:101,  political:40, economic:32, logistics:35, natural:40, trade:28, currency:28, trend:'Stable' },
-  'Malaysia':        { flag:'ğŸ‡²ğŸ‡¾', region:'Asia Pacific',         lat:4,   lon:102,  political:28, economic:30, logistics:25, natural:30, trade:22, currency:25, trend:'Improving' },
-  'Brazil':          { flag:'ğŸ‡§ğŸ‡·', region:'South America',        lat:-10, lon:-55,  political:45, economic:48, logistics:42, natural:38, trade:30, currency:45, trend:'Worsening' },
-  'France':          { flag:'ğŸ‡«ğŸ‡·', region:'Europe',               lat:47,  lon:2,    political:22, economic:26, logistics:14, natural:18, trade:18, currency:12, trend:'Stable' },
-  'Italy':           { flag:'ğŸ‡®ğŸ‡¹', region:'Europe',               lat:42,  lon:12,   political:30, economic:38, logistics:22, natural:35, trade:20, currency:18, trend:'Stable' },
-  'Spain':           { flag:'ğŸ‡ªğŸ‡¸', region:'Europe',               lat:40,  lon:-4,   political:24, economic:32, logistics:20, natural:22, trade:18, currency:14, trend:'Improving' },
-  'United Kingdom':  { flag:'ğŸ‡¬ğŸ‡§', region:'Europe',               lat:54,  lon:-2,   political:26, economic:30, logistics:16, natural:15, trade:25, currency:16, trend:'Stable' }
+  'China':           { flag:'🇨🇳', region:'Asia Pacific',         lat:35,  lon:105,  political:55, economic:40, logistics:25, natural:35, trade:60, currency:35, trend:'Worsening' },
+  'Germany':         { flag:'🇩🇪', region:'Europe',               lat:51,  lon:10,   political:12, economic:22, logistics:10, natural:15, trade:20, currency:12, trend:'Stable' },
+  'Turkey':          { flag:'🇹🇷', region:'Europe / Middle East', lat:39,  lon:35,   political:55, economic:60, logistics:30, natural:45, trade:35, currency:70, trend:'Worsening' },
+  'USA':             { flag:'🇺🇸', region:'North America',        lat:39,  lon:-98,  political:25, economic:20, logistics:15, natural:30, trade:30, currency:10, trend:'Stable' },
+  'Mexico':          { flag:'🇲🇽', region:'North America',        lat:23,  lon:-102, political:38, economic:35, logistics:30, natural:35, trade:25, currency:30, trend:'Improving' },
+  'India':           { flag:'🇮🇳', region:'Asia Pacific',         lat:21,  lon:78,   political:35, economic:38, logistics:45, natural:40, trade:30, currency:35, trend:'Improving' },
+  'Vietnam':         { flag:'🇻🇳', region:'Asia Pacific',         lat:16,  lon:108,  political:30, economic:35, logistics:40, natural:45, trade:35, currency:30, trend:'Improving' },
+  'Poland':          { flag:'🇵🇱', region:'Europe',               lat:52,  lon:19,   political:25, economic:28, logistics:18, natural:15, trade:20, currency:22, trend:'Stable' },
+  'Romania':         { flag:'🇷🇴', region:'Europe',               lat:46,  lon:25,   political:30, economic:35, logistics:28, natural:20, trade:25, currency:30, trend:'Stable' },
+  'Japan':           { flag:'🇯🇵', region:'Asia Pacific',         lat:36,  lon:138,  political:15, economic:25, logistics:12, natural:55, trade:18, currency:20, trend:'Stable' },
+  'South Korea':     { flag:'🇰🇷', region:'Asia Pacific',         lat:36,  lon:128,  political:30, economic:25, logistics:15, natural:25, trade:22, currency:20, trend:'Stable' },
+  'Thailand':        { flag:'🇹🇭', region:'Asia Pacific',         lat:15,  lon:101,  political:40, economic:32, logistics:35, natural:40, trade:28, currency:28, trend:'Stable' },
+  'Malaysia':        { flag:'🇲🇾', region:'Asia Pacific',         lat:4,   lon:102,  political:28, economic:30, logistics:25, natural:30, trade:22, currency:25, trend:'Improving' },
+  'Brazil':          { flag:'🇧🇷', region:'South America',        lat:-10, lon:-55,  political:45, economic:48, logistics:42, natural:38, trade:30, currency:45, trend:'Worsening' },
+  'France':          { flag:'🇫🇷', region:'Europe',               lat:47,  lon:2,    political:22, economic:26, logistics:14, natural:18, trade:18, currency:12, trend:'Stable' },
+  'Italy':           { flag:'🇮🇹', region:'Europe',               lat:42,  lon:12,   political:30, economic:38, logistics:22, natural:35, trade:20, currency:18, trend:'Stable' },
+  'Spain':           { flag:'🇪🇸', region:'Europe',               lat:40,  lon:-4,   political:24, economic:32, logistics:20, natural:22, trade:18, currency:14, trend:'Improving' },
+  'United Kingdom':  { flag:'🇬🇧', region:'Europe',               lat:54,  lon:-2,   political:26, economic:30, logistics:16, natural:15, trade:25, currency:16, trend:'Stable' }
 };
 
 function computeCountryRiskScore(c){
@@ -1127,7 +1128,7 @@ let currentCountry = null;
 let compareIds = [];
 
 /* ============================================================
-   EXPLAINABLE AI â€” RISK CONTRIBUTION ENGINE
+   EXPLAINABLE AI — RISK CONTRIBUTION ENGINE
    ============================================================ */
 function computeContribution(supplier, year){
   const d = supplier.history[year];
@@ -1163,7 +1164,7 @@ function computePrediction(supplier){
   const probability = Math.min(95, Math.round(60 + Math.abs(delta) * 3));
   const reason = 'Based on a ' + (delta >= 0 ? '+' : '') + delta + '-point year-over-year trend and a ' +
     trend.toLowerCase() + ' risk trajectory in ' + supplier.country + ', the model projects ' + category.toLowerCase() +
-    ' risk (â‰ˆ' + predicted + ') for next quarter with ' + probability + '% g?ven.';
+    ' risk (≈' + predicted + ') for next quarter with ' + probability + '% g?ven.';
   return { predicted, direction, category, probability, reason };
 }
 
@@ -1217,7 +1218,7 @@ function buildUyarılar(){
       alerts.push({ sev: (c.category==='High'||c.category==='Critical') ? 'critical':'warning', title: c.name + ' country risk increasing', desc: 'Overall risk trend for ' + c.name + ' is worsening and currently rated ' + c.category + ' (' + c.overall + '/100).', ref:c.name, kind:'country' });
     }
   });
-  alerts.push({ sev:'info', title: 'Dataset sync completed', desc: 'supplier_dataset_2026_Q2.xlsx processed successfully â€” 18 rows, 14 columns, 6 validation warnings resolved automatically.', ref:'â€”', kind:'system' });
+  alerts.push({ sev:'info', title: 'Dataset sync completed', desc: 'supplier_dataset_2026_Q2.xlsx processed successfully — 18 rows, 14 columns, 6 validation warnings resolved automatically.', ref:'—', kind:'system' });
   return alerts;
 }
 const ALERTS = buildUyarılar();
@@ -1364,7 +1365,7 @@ function riskColor(cat){
 }
 function trendChip(trend){
   const cls = trend === 'Worsening' ? 'trend-up' : trend === 'Improving' ? 'trend-down' : 'trend-flat';
-  const arrow = trend === 'Worsening' ? 'â–²' : trend === 'Improving' ? 'â–¼' : 'â€”';
+  const arrow = trend === 'Worsening' ? '▲' : trend === 'Improving' ? '▼' : '—';
   const labels = { Worsening:'Kötüleşiyor', Improving:'İyileşiyor', Stable:'Stabil' };
   return '<span class="trend-chip ' + cls + '">' + arrow + ' ' + (labels[trend] || trend) + '</span>';
 }
@@ -1412,7 +1413,7 @@ function renderDashboard(){
       <td><button class="view-btn" onclick="openDetail('${r.id}')">Görüntüle</button></td>
     </tr>`).join('');
 
-  // Bar chart â€” avg performance by dimension
+  // Bar chart — avg performance by dimension
   const dims = ['financial','delivery','quality','regulatory','sustainability'];
   const dimLabels = ['Finansal İstikrar','Teslimat Performansı','Kalite Uyumu','Mevzuata Uyum','Sürdürülebilirlik'];
   const avgs = dims.map(d => Math.round(rows.reduce((s,r) => s + r[d], 0) / rows.length));
@@ -1432,7 +1433,7 @@ function renderDashboard(){
     }
   });
 
-  // Donut chart â€” risk distribution
+  // Donut chart — risk distribution
   const counts = { Low:0, Medium:0, High:0 };
   rows.forEach(r => counts[r.riskCat]++);
   if (donutChart) donutChart.destroy();
@@ -1514,7 +1515,7 @@ function openDetail(id){
 
   document.getElementById('crumbId').textContent = id;
   document.getElementById('detailName').textContent = supplier.name;
-  document.getElementById('detailSub').textContent = id + ' ? Raporlama Y?l? ' + year + ' ? ' + supplier.industry + ' Â· ' + country.flag + ' ' + supplier.country;
+  document.getElementById('detailSub').textContent = id + ' ? Raporlama Y?l? ' + year + ' ? ' + supplier.industry + ' · ' + country.flag + ' ' + supplier.country;
   document.getElementById('detailBadge').outerHTML = badgeHtml(d.riskCat).replace('<span class="badge', '<span id="detailBadge" class="badge');
   document.getElementById('detailScore').textContent = d.mcdm;
   document.getElementById('detailCountry').innerHTML = country.flag + ' ' + supplier.country;
@@ -1557,7 +1558,7 @@ function openDetail(id){
   // Predictive risk
   const pred = computePrediction(supplier);
   document.getElementById('predictNum').textContent = pred.predicted;
-  document.getElementById('predictMeta').textContent = 'Tahmini kategori: ' + pred.category + ' Â· ' + pred.probability + '% g?ven';
+  document.getElementById('predictMeta').textContent = 'Tahmini kategori: ' + pred.category + ' · ' + pred.probability + '% g?ven';
   document.getElementById('predictReason').textContent = pred.reason;
   const arrowBox = document.getElementById('predictArrowBox');
   arrowBox.style.background = pred.direction === 'up' ? 'var(--low)' : pred.direction === 'down' ? 'var(--high)' : 'var(--text-3)';
@@ -1571,7 +1572,7 @@ function openDetail(id){
   document.getElementById('detailTimeline').innerHTML = YEARS.map(y => {
     const h = supplier.history[y];
     return `<div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid var(--border);">
-      <span><b style="color:var(--text-1);">${y}</b> â€” Skor ${h.mcdm}</span>
+      <span><b style="color:var(--text-1);">${y}</b> — Skor ${h.mcdm}</span>
       ${badgeHtml(h.riskCat)}
     </div>`;
   }).join('');
@@ -1680,10 +1681,10 @@ function renderCountryRiskDashboard(){
 
   document.getElementById('crCountryTotal').textContent = all.length;
   document.getElementById('crKpiGrid').innerHTML = [
-    { label:'Takip Edilen Ülkeler', value: all.length, icon:'ğŸŒ', color:'var(--primary)', bg:'var(--primary-light)' },
-    { label:'Average Ülke Riski', value: avgRisk + '/100', icon:'ğŸ“Š', color:'var(--text-1)', bg:'var(--bg)' },
-    { label:'En Riskli Ülke', value: highest.flag + ' ' + highest.name, icon:'âš ï¸', color:'var(--high)', bg:'var(--high-bg)' },
-    { label:'En Düşük Riskli Ülke', value: lowest.flag + ' ' + lowest.name, icon:'âœ…', color:'var(--low)', bg:'var(--low-bg)' }
+    { label:'Takip Edilen Ülkeler', value: all.length, icon:'🌍', color:'var(--primary)', bg:'var(--primary-light)' },
+    { label:'Average Ülke Riski', value: avgRisk + '/100', icon:'📊', color:'var(--text-1)', bg:'var(--bg)' },
+    { label:'En Riskli Ülke', value: highest.flag + ' ' + highest.name, icon:'⚠️', color:'var(--high)', bg:'var(--high-bg)' },
+    { label:'En Düşük Riskli Ülke', value: lowest.flag + ' ' + lowest.name, icon:'✅', color:'var(--low)', bg:'var(--low-bg)' }
   ].map(k => `
     <div class="card kpi-card">
       <div class="kpi-top"><span class="kpi-label">${k.label}</span></div>
@@ -1700,7 +1701,7 @@ function renderCountryRiskDashboard(){
       <div class="flag-chip">${c.flag}</div>
       <div style="flex:1;">
         <div class="country-name">${c.name}</div>
-        <div class="country-meta">${count} supplier${count===1?'':'s'} Â· ${c.region}</div>
+        <div class="country-meta">${count} supplier${count===1?'':'s'} · ${c.region}</div>
       </div>
       <div class="risk-meter"><span style="width:${c.overall}%; background:${riskColor(c.category)};"></span></div>
       ${riskBadgeHtml(c.category)}
@@ -1824,7 +1825,7 @@ function openCountryProfile(name){
   const cpBadgeEl = document.getElementById('cpBadge');
   cpBadgeEl.className = 'risk-badge risk-' + c.category;
   cpBadgeEl.textContent = c.category;
-  document.getElementById('cpSub').textContent = c.region + ' Â· Risk Seviyesi ' + c.level + '/5';
+  document.getElementById('cpSub').textContent = c.region + ' · Risk Seviyesi ' + c.level + '/5';
   document.getElementById('cpScore').textContent = c.overall;
   document.getElementById('cpSupplierCount').textContent = suppliers.length;
   document.getElementById('cpAvgScore').textContent = avgScore;
@@ -1885,11 +1886,11 @@ function openCountryProfile(name){
 let compareRadarChart, compareHistoryChart;
 function renderCompare(){
   const select = document.getElementById('compareAdd');
-  select.innerHTML = '<option value="">+ Add supplier to comparisonâ€¦</option>' +
-    SUPPLIERS.filter(s => !compareIds.includes(s.id)).map(s => `<option value="${s.id}">${s.id} â€” ${s.country}</option>`).join('');
+  select.innerHTML = '<option value="">+ Add supplier to comparison…</option>' +
+    SUPPLIERS.filter(s => !compareIds.includes(s.id)).map(s => `<option value="${s.id}">${s.id} — ${s.country}</option>`).join('');
 
   document.getElementById('comparePicker').innerHTML = compareIds.map(id => `
-    <div class="compare-chip">${id} <button onclick="removeFromCompare('${id}')">âœ•</button></div>`).join('') ||
+    <div class="compare-chip">${id} <button onclick="removeFromCompare('${id}')">✕</button></div>`).join('') ||
     '<span style="color:var(--text-3); font-size:12.5px;">Hen?z tedarik?i se?ilmedi ? yukar?dan en fazla 4 tedarik?i ekleyin.</span>';
 
   const compareSuppliers = compareIds.map(id => SUPPLIERS.find(s => s.id === id));
@@ -1958,7 +1959,7 @@ function renderActions(){
       <div class="action-priority" style="background:${a.color};"></div>
       <div style="flex:1;">
         <div style="font-weight:600; font-size:13.5px;">${a.label}</div>
-        <div class="country-meta">${a.supplierId} Â· ${COUNTRIES[a.country].flag} ${a.country}</div>
+        <div class="country-meta">${a.supplierId} · ${COUNTRIES[a.country].flag} ${a.country}</div>
       </div>
       <span class="action-tag" style="background:${a.color}22; color:${a.color};">${a.tag}</span>
       <button class="btn btn-sm" onclick="openDetail('${a.supplierId}')">A?</button>
@@ -2021,7 +2022,7 @@ function initApp(){
 }
 
 /* ============================================================
-   PHASE 1 API INTEGRATION â€” backend is source of truth
+   PHASE 1 API INTEGRATION — backend is source of truth
    ============================================================ */
 let currentDatasetId = null;
 let currentDatasetHasErrors = true;
@@ -2330,6 +2331,22 @@ async function saveSupplierWorkflow(supplierCode){
   }
 }
 
+const REC_TYPE_LABELS = {
+  FIN_REVIEW: 'Finansal İnceleme', REG_COMPLIANCE: 'Mevzuat Uyumu', REG_AUDIT: 'Mevzuat Denetimi',
+  INCIDENT_MONITOR: 'Olay Takibi', INCIDENT_REVIEW: 'Olay İncelemesi',
+  SUSTAIN_IMPROVE: 'Sürdürülebilirlik', SUSTAINABILITY_REVIEW: 'Sürdürülebilirlik', SUSTAINABILITY_ACTION: 'Sürdürülebilirlik',
+  DELIVERY_ACTION: 'Teslimat Aksiyonu', DELIVERY_RECOVERY: 'Teslimat İyileştirme',
+  QUAL_MONITOR: 'Kalite Takibi', HIGH_RISK_REVIEW: 'Yüksek Risk İncelemesi',
+  SUPP_DIVERSIFY: 'Tedarik Çeşitlendirme', STANDARD_MONITORING: 'Standart İzleme'
+};
+const SEV_COLORS = { LOW: '#16A34A', MEDIUM: '#D97706', HIGH: '#DC2626' };
+function aiTagHtml(item){
+  const sev = String(item.severity || 'MEDIUM').toUpperCase();
+  const color = SEV_COLORS[sev] || '#64748B';
+  const label = REC_TYPE_LABELS[item.recommendation_type] || item.recommendation_type;
+  return `<span class="ai-tag" style="border-color:${color}4D; color:${color};"><span class="ai-dot" style="background:${color};"></span>${escapeHtml(sev)} · ${escapeHtml(label)}</span>`;
+}
+
 async function renderBackendRecommendations(supplierCode, year){
   const canGenerate = currentUser && ['admin', 'analyst'].includes(currentUser.role);
   try {
@@ -2344,10 +2361,10 @@ async function renderBackendRecommendations(supplierCode, year){
       return;
     }
     document.getElementById('aiRecommendationText').textContent = primary.message;
-    document.getElementById('aiTags').innerHTML = data.items.slice(0, 4).map(item => `<span class="ai-tag">${escapeHtml(item.severity)} · ${escapeHtml(item.recommendation_type)}</span>`).join('');
+    document.getElementById('aiTags').innerHTML = data.items.slice(0, 4).map(aiTagHtml).join('');
   } catch (error) {
     document.getElementById('aiRecommendationText').textContent = error.message;
-    document.getElementById('aiTags').innerHTML = '<span class="ai-tag">Backend öneri</span>';
+    document.getElementById('aiTags').innerHTML = '<span class="ai-tag">Öneri alınamadı</span>';
   }
 }
 
@@ -2402,7 +2419,7 @@ openDetail = async function(id){
     document.getElementById('predictReason').textContent = 'Faz 1 yalnızca deterministik MCDM skorlamasını kaydeder.';
     document.getElementById('detailTimeline').innerHTML = supplier.history.map(row => `<div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid var(--border);"><span><b style="color:var(--text-1);">${row.year}</b> - Skor ${row.mcdm_score}</span>${badgeHtml(row.risk_category)}</div>`).join('');
     document.getElementById('aiRecommendationText').textContent = 'Kural tabanlı backend önerileri yükleniyor...';
-    document.getElementById('aiTags').innerHTML = '<span class="ai-tag">Kural tabanlı</span><span class="ai-tag">Harici YZ yok</span>';
+    document.getElementById('aiTags').innerHTML = '<span class="ai-tag">Claude ile öneriler üretiliyor…</span>';
     document.getElementById('detailActions').innerHTML = renderWorkflowPanel(supplier.supplier_code, supplier.workflow);
     renderBackendRecommendations(supplier.supplier_code, d.year);
     if (radarChart) radarChart.destroy();

@@ -1,12 +1,13 @@
 from pathlib import Path
 
 from app.core.config import get_settings
+from app.db import base  # noqa: F401
 from app.db.session import SessionLocal
-from app.services.dataset_service import validate_dataset_file
 from app.models.dataset_upload import DatasetUpload
 from app.models.supplier_score import SupplierYearlyScore
 from app.repositories.supplier_repository import get_or_create_country, get_or_create_supplier
 from app.services.auth_service import ensure_user
+from app.services.dataset_service import validate_dataset_file
 from app.services.scoring_service import FORMULA_VERSION, calculate_score_and_category
 
 

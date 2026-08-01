@@ -1,11 +1,12 @@
-"""add country risk profiles
+﻿"""add country risk profiles
 
 Revision ID: 20260728_0004
 Revises: 20260728_0003
 Create Date: 2026-07-28
 """
-from alembic import op
 import sqlalchemy as sa
+
+from alembic import op
 
 revision = "20260728_0004"
 down_revision = "20260728_0003"
@@ -27,7 +28,7 @@ def upgrade() -> None:
         sa.Column("overall_score", sa.Float(), nullable=False),
         sa.Column("category", sa.String(length=20), nullable=False),
         sa.Column("trend", sa.String(length=20), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("CURRENT_TIMESTAMP"), nullable=False),
         sa.CheckConstraint("political_score >= 0 AND political_score <= 100", name="ck_country_risk_political_range"),
         sa.CheckConstraint("economic_score >= 0 AND economic_score <= 100", name="ck_country_risk_economic_range"),
         sa.CheckConstraint("logistics_score >= 0 AND logistics_score <= 100", name="ck_country_risk_logistics_range"),

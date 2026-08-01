@@ -95,14 +95,40 @@ def _parse_recommendations(text: str) -> list[dict[str, str]]:
     return recommendations
 
 
-def generate_gemini_recommendations(
+def _generate_claude(
     supplier: Supplier,
     score: SupplierYearlyScore,
+    api_key: str,
     settings: Settings,
 ) -> list[dict[str, str]]:
-    if not settings.gemini_api_key:
-        return []
+    url = "https://api.anthropic.com/v1/messages"
+    headers = {
+        "x-api-key": api_key,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+    }
+    payload = {
+        "model": settings.claude_model,
+        "max_tokens": 1024,
+        "messages": [{"role": "user", "content": _prompt_for_supplier(supplier, score)}],
+    }
+    with httpx.Client(timeout=settings.gemini_timeout_seconds) as client:
+        response = client.post(url, headers=headers, json=payload)
+        if not response.is_success:
+            logger.error("Claude API error %s: %s", response.status_code, response.text)
+        response.raise_for_status()
+        res_data = response.json()
+        content_items = res_data.get("content", [])
+        text = "".join(item.get("text", "") for item in content_items if isinstance(item, dict))
+        return _parse_recommendations(text)
 
+
+def _generate_gemini(
+    supplier: Supplier,
+    score: SupplierYearlyScore,
+    api_key: str,
+    settings: Settings,
+) -> list[dict[str, str]]:
     url = f"{settings.gemini_api_base_url.rstrip('/')}/models/{settings.gemini_model}:generateContent"
     payload = {
         "contents": [{"parts": [{"text": _prompt_for_supplier(supplier, score)}]}],
@@ -111,11 +137,25 @@ def generate_gemini_recommendations(
             "responseMimeType": "application/json",
         },
     }
-    try:
-        with httpx.Client(timeout=settings.gemini_timeout_seconds) as client:
-            response = client.post(url, headers={"x-goog-api-key": settings.gemini_api_key}, json=payload)
-            response.raise_for_status()
+    with httpx.Client(timeout=settings.gemini_timeout_seconds) as client:
+        response = client.post(url, headers={"x-goog-api-key": api_key}, json=payload)
+        response.raise_for_status()
         return _parse_recommendations(_extract_text(response.json()))
+
+
+def generate_gemini_recommendations(
+    supplier: Supplier,
+    score: SupplierYearlyScore,
+    settings: Settings,
+) -> list[dict[str, str]]:
+    api_key = settings.active_ai_api_key
+    if not api_key:
+        return []
+
+    try:
+        if api_key.startswith("sk-ant-") or settings.anthropic_api_key or settings.claude_api_key:
+            return _generate_claude(supplier, score, api_key, settings)
+        return _generate_gemini(supplier, score, api_key, settings)
     except (httpx.HTTPError, json.JSONDecodeError, KeyError, TypeError, ValueError):
-        logger.warning("Gemini recommendation generation failed; falling back to rules.", exc_info=True)
+        logger.warning("AI recommendation generation failed; falling back to rules.", exc_info=True)
         return []
