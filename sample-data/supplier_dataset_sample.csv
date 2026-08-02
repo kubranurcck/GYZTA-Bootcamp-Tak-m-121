@@ -1,0 +1,26 @@
+Supplier_ID,Supplier_Name,Country,Region,Industry,Year,Financial_Stability_Score,Delivery_Performance_Score,Quality_Compliance_Score,Regulatory_Adherence_Score,Sustainability_Score,ERP_Transactions,Incidents_Count
+SUP-1001,Atlas Components,Turkey,EMEA,Automotive,2026,86,88,84,82,80,920,1
+SUP-1002,Boreal Metals,Germany,EMEA,Industrial Metals,2026,78,76,80,74,72,740,2
+SUP-1003,Cascade Packaging,United States,Americas,Packaging,2026,68,70,71,66,65,510,4
+SUP-1004,Delta Microchips,Taiwan,APAC,Electronics,2026,52,49,54,50,48,410,7
+SUP-1005,Evergreen Textiles,India,APAC,Textiles,2026,62,58,61,60,,390,5
+SUP-1006,Falcon Plastics,Poland,EMEA,Plastics,2026,90,86,88,84,82,830,0
+SUP-1007,Granite Fasteners,Mexico,Americas,Manufacturing,2026,57,56,58,55,54,360,6
+SUP-1008,Helio Chemicals,Spain,EMEA,Chemicals,2026,73,77,75,70,69,620,3
+SUP-1009,Ion Battery Works,China,APAC,Energy Storage,2026,48,51,50,46,44,580,8
+SUP-1010,Juno Logistics,France,EMEA,Logistics,2026,81,83,79,78,76,690,1
+SUP-1011,Kappa Rubber,Brazil,Americas,Rubber,2026,60,63,59,57,56,420,5
+SUP-1012,Lumen Optics,Japan,APAC,Optics,2026,92,90,91,88,85,970,0
+SUP-1013,Mesa Ceramics,Italy,EMEA,Ceramics,2026,69,67,70,66,64,455,3
+SUP-1014,Nova Hydraulics,Czechia,EMEA,Hydraulics,2026,75,74,76,73,70,610,2
+SUP-1015,Orion Castings,South Africa,EMEA,Castings,2026,50,47,52,49,45,330,9
+SUP-1016,Pioneer Glass,Canada,Americas,Glass,2026,84,82,80,79,78,705,1
+SUP-1017,Quanta Motors,South Korea,APAC,Automotive,2026,71,69,72,68,66,640,2
+SUP-1018,Riverbend Foods,Netherlands,EMEA,Food Ingredients,2026,79,81,82,77,74,520,1
+SUP-1001,Atlas Components,Turkey,EMEA,Automotive,2025,82,84,80,78,76,860,2
+SUP-1002,Boreal Metals,Germany,EMEA,Industrial Metals,2025,76,73,77,71,70,700,3
+SUP-1004,Delta Microchips,Taiwan,APAC,Electronics,2025,58,55,57,54,52,380,5
+SUP-1006,Falcon Plastics,Poland,EMEA,Plastics,2025,87,84,85,82,80,790,1
+SUP-1012,Lumen Optics,Japan,APAC,Optics,2025,89,88,90,86,84,930,0
+SUP-1018,Riverbend Foods,Netherlands,EMEA,Food Ingredients,2025,77,79,80,75,72,500,2
+SUP-1004,Delta Microchips,Taiwan,APAC,Electronics,2026,53,50,55,51,49,415,7

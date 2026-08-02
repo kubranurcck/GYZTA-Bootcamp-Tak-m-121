@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-supplieriq}
+      POSTGRES_USER: ${POSTGRES_USER:-supplieriq}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-supplieriq}
+    volumes:
+      - supplieriq_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-supplieriq} -d ${POSTGRES_DB:-supplieriq}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://supplieriq:supplieriq@db:5432/supplieriq}
+      UPLOAD_DIRECTORY: /app/uploads
+      AUTH_SECRET_KEY: ${AUTH_SECRET_KEY:-change-this-local-development-secret}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-merve.t@company.com}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-supplieriq2026}
+      INITIAL_ADMIN_NAME: ${INITIAL_ADMIN_NAME:-Merve T.}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.6-flash}
+      GEMINI_API_BASE_URL: ${GEMINI_API_BASE_URL:-https://generativelanguage.googleapis.com/v1beta}
+      GEMINI_TIMEOUT_SECONDS: ${GEMINI_TIMEOUT_SECONDS:-12}
+    ports:
+      - "8000:8000"
+    volumes:
+      - supplieriq_uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  supplieriq_postgres_data:
+  supplieriq_uploads:
